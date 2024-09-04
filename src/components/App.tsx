@@ -1,20 +1,24 @@
-import { hot } from 'react-hot-loader';
-import React, { useState } from 'react'
-import { Editable } from './Editable';
-import { Heading } from './Heading';
+import { Dispatch, useContext } from "react"
+import { Mode, UserInterfaceActions, UserInterfaceActionTypes, UserInterfaceContext, UserInterfaceDispatchContext, UserInterfaceState } from "../store/UserInterface"
 
 export const App = () => {
 
-  const [count, setCount] = useState(0)
+  const userInterfaceState = useContext<UserInterfaceState>(UserInterfaceContext)
+  const userInterfaceDispatch = useContext<Dispatch<UserInterfaceActions>>(UserInterfaceDispatchContext);
 
-  return (
-    <div>
-      <Heading size={1}>Hello</Heading>
+  const toggleMode = () => {
+    if (userInterfaceState.mode === Mode.EditingMode) {
+      userInterfaceDispatch({ type: UserInterfaceActionTypes.SET_MODE, payload: Mode.ViewingMode });
+    } else {
+      userInterfaceDispatch({ type: UserInterfaceActionTypes.SET_MODE, payload: Mode.EditingMode });
+    }
+  }    
+
+  return <div>
+    <h1>Hello from vite</h1>
+    <h2>Mode is {userInterfaceState.mode}</h2>
+    <button onClick={toggleMode}>
+      Toggle Mode
+    </button>
     </div>
-  )
-
-
 }
-
-declare const module: any;
-export default hot(module)(App);
