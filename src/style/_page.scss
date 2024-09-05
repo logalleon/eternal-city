@@ -1,0 +1,27 @@
+.page {
+  width: 816px;
+  height: 1056px;
+  border: 1px solid #777;
+  &.columns-Two {
+    columns: 2;
+  }
+  &.columns-Three {
+    columns: 3;
+  }
+}
+
+.page-wrapper {
+  display: flex;
+  margin: 100px auto;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.page-number-raw {
+  font-size: 16px;
+  text-align: right;
+  width: 816px;
+  font-family: monospace;
+  margin-top: 6px;
+}

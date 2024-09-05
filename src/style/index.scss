@@ -1,3 +1,16 @@
+@import "reset";
+@import "fonts";
+
+// Components
+@import "page";
+@import "buttons";
+@import "menus";
+
 body {
   background: white;
+  font-family: SouvenirRegular;
+}
+
+.hidden {
+  display: none;
 }
