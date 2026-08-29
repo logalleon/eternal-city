@@ -1,3 +1,0 @@
-/**
- * This file generates weapons
- */

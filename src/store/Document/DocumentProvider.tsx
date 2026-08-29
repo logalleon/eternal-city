@@ -1,13 +1,19 @@
-import { createContext, ReactNode, useReducer } from "react";
-import { DocumentReducer, initialDocumentState } from "./DocumentReducer";
+import { createContext, Dispatch, ReactNode, useReducer } from "react";
+import {
+  DocumentActions,
+  DocumentReducer,
+  DocumentState,
+  initialDocumentState,
+} from "./DocumentReducer";
 import type { FC } from "react";
 
-export let DocumentContext;
-export let DocumentDispatchContext;
+export const DocumentContext =
+  createContext<DocumentState>(initialDocumentState);
+export const DocumentDispatchContext = createContext<Dispatch<DocumentActions>>(
+  () => undefined,
+);
 
 export const DocumentProvider: FC<{ children: ReactNode }> = ({ children }) => {
-  DocumentContext = createContext(initialDocumentState);
-  DocumentDispatchContext = createContext(DocumentReducer);
   const [state, dispatch] = useReducer(DocumentReducer, initialDocumentState);
   return (
     <DocumentContext.Provider value={state}>

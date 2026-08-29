@@ -1,21 +1,24 @@
-import { createContext, ReactNode, useReducer } from "react";
+import { createContext, Dispatch, ReactNode, useReducer } from "react";
 import {
+  UserInterfaceActions,
   UserInterfaceReducer,
+  UserInterfaceState,
   initialUserInterface,
 } from "./UserInterfaceReducer";
 import type { FC } from "react";
 
-export let UserInterfaceContext;
-export let UserInterfaceDispatchContext;
+export const UserInterfaceContext =
+  createContext<UserInterfaceState>(initialUserInterface);
+export const UserInterfaceDispatchContext = createContext<
+  Dispatch<UserInterfaceActions>
+>(() => undefined);
 
 export const UserInterfaceProvider: FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  UserInterfaceContext = createContext(initialUserInterface);
-  UserInterfaceDispatchContext = createContext(UserInterfaceReducer);
   const [state, dispatch] = useReducer(
     UserInterfaceReducer,
-    initialUserInterface
+    initialUserInterface,
   );
   return (
     <UserInterfaceContext.Provider value={state}>

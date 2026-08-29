@@ -1,16 +1,33 @@
-import { useContext } from "react";
+import { CSSProperties, useContext, useRef } from "react";
+import { toSpreads } from "../types";
 import { DocumentContext, DocumentState } from "../store/Document";
-import { Page } from "./Page";
+import {
+  UserInterfaceContext,
+  UserInterfaceState,
+} from "../store/UserInterface";
+import { Spread } from "./Spread";
+import { useViewScale } from "./useViewScale";
 
 export const Document = () => {
-  const documentState = useContext<DocumentState>(DocumentContext);
-  const { pages } = documentState;
+  const { pages, pageSize } = useContext<DocumentState>(DocumentContext);
+  const { pageView, zoom } = useContext<UserInterfaceState>(
+    UserInterfaceContext,
+  );
+  // Measured on the outer element and applied to the inner one: scaling the
+  // element you measure feeds its own width back into the calculation.
+  const containerRef = useRef<HTMLDivElement>(null);
+  const scale = useViewScale(containerRef, pageSize, pageView, zoom);
 
   return (
-    <div className="document">
-      {pages.map((page) => (
-        <Page key={page.id} page={page} />
-      ))}
+    <div className="document" ref={containerRef}>
+      <div
+        className="document-canvas"
+        style={{ "--view-scale": String(scale) } as CSSProperties}
+      >
+        {toSpreads(pages).map((spread) => (
+          <Spread key={spread[0].id} pages={spread} />
+        ))}
+      </div>
     </div>
   );
 };

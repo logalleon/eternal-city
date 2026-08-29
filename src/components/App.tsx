@@ -5,7 +5,9 @@ export const App = () => {
   return (
     <div>
       <GlobalMenu />
-      <Document />
+      <div className="app-body">
+        <Document />
+      </div>
     </div>
   );
 };
