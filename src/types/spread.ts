@@ -32,6 +32,17 @@ const COVER_LABELS: Record<number, string> = {
 export const pageLabel = (number: number): string =>
   COVER_LABELS[number] ?? String(number - 2);
 
+/**
+ * @generated
+ * Which side of its facing pair a slot sits on, and so which of its trim edges
+ * is the fold. Derived from the document rather than from the view, because
+ * `PageSide` collapses to `Solo` in stacked view and imposition has to answer
+ * this with no view at all. Slots pair off with the lower slot on the left, so
+ * odd slots read left.
+ */
+export const foldSide = (number: number): PageSide.Left | PageSide.Right =>
+  number % 2 === 1 ? PageSide.Left : PageSide.Right;
+
 /** Pair pages into facing spreads: (0,1) (2,3) (4,5) … */
 export const toSpreads = (pages: Page[]): Page[][] =>
   pages.reduce<Page[][]>((spreads, page, i) => {

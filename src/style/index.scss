@@ -7,10 +7,13 @@
 @import "page";
 @import "buttons";
 @import "menus";
+@import "print";
 
 body {
   background: white;
-  font-family: SouvenirRegular;
+  // The chrome's face — same stack as APP_FONT in theme.ts, kept in sync by
+  // hand like the color tokens.
+  font-family: "Special Elite", "Courier New", monospace;
 }
 
 .hidden {

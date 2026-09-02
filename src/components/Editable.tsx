@@ -8,8 +8,9 @@ import {
   DocumentDispatchContext,
 } from "../store/Document";
 import { Mode, UserInterfaceContext } from "../store/UserInterface";
-import { PageComponent } from "../types";
+import { FlowComponent, fontStack } from "../types";
 import { pxToInches } from "../utils";
+import { BlockFontMenu } from "./menus/BlockFontMenu";
 
 /**
  * Wraps a rendered content block. In View mode it is inert. In Edit mode it
@@ -23,7 +24,7 @@ import { pxToInches } from "../utils";
  */
 export const Editable: FC<{
   pageId: string;
-  component: PageComponent;
+  component: FlowComponent;
   children: ReactNode;
 }> = ({ pageId, component, children }) => {
   const { mode } = useContext(UserInterfaceContext);
@@ -31,6 +32,11 @@ export const Editable: FC<{
   const ref = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
   const [draft, setDraft] = useState(component.text);
+  // The font menu's backdrop covers this block, so leaving has to be ignored
+  // while it's open. Suppressing the leave rather than widening the show
+  // condition is deliberate: on close the pointer is already inside, so no
+  // mouseenter would fire to bring the toolbar back.
+  const [fontMenuOpen, setFontMenuOpen] = useState(false);
   const editable = mode === Mode.EditingMode;
 
   const setEditing = (editing: boolean) =>
@@ -99,7 +105,15 @@ export const Editable: FC<{
           }
           if (e.key === "Escape") setEditing(false);
         }}
-        sx={{ mb: 1 }}
+        // Edit in the block's own face rather than the chrome's. The override
+        // goes on the InputBase root, which is where the family is declared —
+        // the input itself is `font: inherit` and follows. Family only: size
+        // and line-height still come from the body1 variant, so a heading is
+        // still edited at body size.
+        sx={{
+          mb: 1,
+          "& .MuiInputBase-root": { fontFamily: fontStack(component.font) },
+        }}
       />
     );
   }
@@ -108,7 +122,9 @@ export const Editable: FC<{
     <Box
       ref={ref}
       onMouseEnter={editable ? () => setHovered(true) : undefined}
-      onMouseLeave={editable ? () => setHovered(false) : undefined}
+      onMouseLeave={
+        editable && !fontMenuOpen ? () => setHovered(false) : undefined
+      }
       onDoubleClick={editable ? () => setEditing(true) : undefined}
       sx={{ position: "relative" }}
     >
@@ -128,6 +144,11 @@ export const Editable: FC<{
           <IconButton size="small" onClick={() => setEditing(true)}>
             <Edit fontSize="small" />
           </IconButton>
+          <BlockFontMenu
+            pageId={pageId}
+            component={component}
+            onOpenChange={setFontMenuOpen}
+          />
           <IconButton
             size="small"
             onClick={makeAbsolute}

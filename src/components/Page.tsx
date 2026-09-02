@@ -1,13 +1,18 @@
 import { FC, Fragment, useContext } from "react";
 import {
+  FlowComponent,
+  GesturePreview,
   PageSide,
   Page as PageType,
+  foldSide,
   isAbsolute,
   pageLabel,
+  withPreview,
 } from "../types";
 import { AddMenu } from "./menus";
 import { Block } from "./Block";
 import { AbsoluteBlock } from "./AbsoluteBlock";
+import { CrossFoldBlock } from "./CrossFoldBlock";
 import { ObjectViewer } from "./ObjectViewer";
 import { PageGuides } from "./PageGuides";
 import {
@@ -27,18 +32,36 @@ const SIDE_CLASS: Record<PageSide, string> = {
   [PageSide.Solo]: "",
 };
 
-export const Page: FC<{ page: PageType; side: PageSide }> = ({
-  page,
-  side,
-}) => {
+/** Which trim edge the cross-fold clip leaves open — the gutter takes no bleed. */
+const CROSSFOLD_CLASS: Record<PageSide.Left | PageSide.Right, string> = {
+  [PageSide.Left]: "page-crossfold--left",
+  [PageSide.Right]: "page-crossfold--right",
+};
+
+export const Page: FC<{
+  page: PageType;
+  side: PageSide;
+  /** The other page of the facing pair, if there is one. */
+  facing?: PageType;
+  preview: GesturePreview | null;
+  onPreview: (preview: GesturePreview | null) => void;
+}> = ({ page, side, facing, preview, onPreview }) => {
   const ui = useContext<UserInterfaceState>(UserInterfaceContext);
   const { id, number, components } = page;
   const { columns, mode, showBleed } = ui;
   const editing = mode === Mode.EditingMode;
   // Absolute objects stay in `components` but leave the flow — they render
-  // into their own layer and lose their insert zones.
-  const flow = components.filter((component) => !isAbsolute(component));
+  // into their own layer and lose their insert zones. Images are always
+  // absolute, so only text blocks ever reach the flow.
+  const flow = components.filter(
+    (component): component is FlowComponent => !isAbsolute(component),
+  );
   const absoluteObjects = components.filter(isAbsolute);
+  // Which of this page's trim edges is the fold. From the slot, not from
+  // `side`, which collapses to Solo in stacked view — the cross-fold halves
+  // must render identically in both views.
+  const fold = foldSide(number);
+  const facingObjects = facing?.components.filter(isAbsolute) ?? [];
 
   return (
     <div className="page-unit">
@@ -56,10 +79,36 @@ export const Page: FC<{ page: PageType; side: PageSide }> = ({
             </Fragment>
           ))}
         </div>
+        {/* The facing page's halves. Rendered in every mode and both views,
+            because this is artwork rather than chrome — which is also what
+            makes each page independently printable at imposition time. Drawn
+            unconditionally: the layer's clip, not a width test here, is what
+            decides which of these are actually visible. */}
+        {facingObjects.length > 0 && facing && (
+          <div className={`page-crossfold ${CROSSFOLD_CLASS[fold]}`}>
+            <div className="page-crossfold__origin">
+              {facingObjects.map((component, index) => (
+                <CrossFoldBlock
+                  key={component.id}
+                  component={withPreview(component, preview)}
+                  ownerSide={foldSide(facing.number)}
+                  zIndex={index + 1}
+                />
+              ))}
+            </div>
+          </div>
+        )}
         {absoluteObjects.length > 0 && (
           <div className="page-absolute">
-            {absoluteObjects.map((component) => (
-              <AbsoluteBlock key={component.id} pageId={id} component={component} />
+            {absoluteObjects.map((component, index) => (
+              <AbsoluteBlock
+                key={component.id}
+                pageId={id}
+                component={component}
+                zIndex={index + 1}
+                preview={preview}
+                onPreview={onPreview}
+              />
             ))}
           </div>
         )}
@@ -67,7 +116,12 @@ export const Page: FC<{ page: PageType; side: PageSide }> = ({
       </div>
 
       <div className="page-footer">
-        <ObjectViewer pageId={id} components={absoluteObjects} />
+        <ObjectViewer
+          pageId={id}
+          components={absoluteObjects}
+          side={fold}
+          facingLabel={facing && pageLabel(facing.number)}
+        />
         <div className="page-label">{pageLabel(number)}</div>
       </div>
     </div>

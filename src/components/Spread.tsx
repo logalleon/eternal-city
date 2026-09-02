@@ -1,5 +1,11 @@
-import { CSSProperties, FC, useContext } from "react";
-import { PAGE_SPECS, PageSide, PageSize, Page as PageType } from "../types";
+import { CSSProperties, FC, useContext, useState } from "react";
+import {
+  GesturePreview,
+  PAGE_SPECS,
+  PageSide,
+  PageSize,
+  Page as PageType,
+} from "../types";
 import { Page } from "./Page";
 import { SpreadGuides } from "./SpreadGuides";
 import { DocumentContext } from "../store/Document";
@@ -42,7 +48,13 @@ const sideFor = (pageView: PageView, index: number): PageSide => {
  *
  * This is the rendering unit in both views — stacked view is the same element
  * with a column flex direction — so the positioning context that cross-fold
- * images and text will need is always present in the DOM.
+ * images and text need is always present in the DOM.
+ *
+ * It is also where an in-flight drag or resize lives (`preview`). A cross-fold
+ * object is drawn twice, once by each page, and the two halves have to move
+ * together; the spread is the lowest node that owns both. Keeping the gesture
+ * here rather than in a store means a pointermove re-renders this pair and
+ * nothing else. See GesturePreview.
  */
 export const Spread: FC<{ pages: PageType[] }> = ({ pages }) => {
   const { pageView, showBleed } = useContext<UserInterfaceState>(
@@ -50,6 +62,7 @@ export const Spread: FC<{ pages: PageType[] }> = ({ pages }) => {
   );
   const { pageSize } = useContext(DocumentContext);
   const sideBySide = pageView === PageView.SideBySide;
+  const [preview, setPreview] = useState<GesturePreview | null>(null);
 
   return (
     <div
@@ -57,7 +70,17 @@ export const Spread: FC<{ pages: PageType[] }> = ({ pages }) => {
       style={geometry(pageSize)}
     >
       {pages.map((page, index) => (
-        <Page key={page.id} page={page} side={sideFor(pageView, index)} />
+        <Page
+          key={page.id}
+          page={page}
+          side={sideFor(pageView, index)}
+          // The other page of the pair, whose objects may reach across the
+          // fold onto this one. Absent only for a lone trailing page, which
+          // the multiple-of-four page count makes impossible today.
+          facing={pages[index === 0 ? 1 : 0]}
+          preview={preview}
+          onPreview={setPreview}
+        />
       ))}
       {showBleed && sideBySide && <SpreadGuides />}
     </div>

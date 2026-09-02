@@ -1,9 +1,19 @@
 import { createTheme } from "@mui/material/styles";
+import { Font, fontStack } from "./types";
 
 /**
  * Minimal print-zine theme: black-on-white "paper" with a single oxblood accent.
- * Souvenir (serif) is the reading face; Futura Bold carries the UI chrome/labels.
+ * Special Elite (typewriter) carries the app chrome; the document's reading
+ * face is per-block, defaulting to Souvenir (see types/font.ts).
  */
+
+/**
+ * The app's own face. Kept next to the theme because every chrome reference
+ * (wordmark, buttons) should share one source of truth. Duplicated by hand in
+ * style/index.scss — keep them in sync, like the color tokens.
+ */
+export const APP_FONT = fontStack(Font.SpecialElite);
+
 export const INK = "#111";
 export const PAPER = "#ffffff";
 export const ACCENT = "#8c2f2f"; // oxblood
@@ -18,9 +28,9 @@ export const theme = createTheme({
   },
   shape: { borderRadius: 0 },
   typography: {
-    fontFamily: "SouvenirRegular, Georgia, serif",
+    fontFamily: APP_FONT,
     button: {
-      fontFamily: "FuturaBold, sans-serif",
+      fontFamily: APP_FONT,
       fontSize: 12,
       textTransform: "none",
       letterSpacing: "0.02em",
@@ -54,7 +64,7 @@ export const theme = createTheme({
     MuiToggleButton: {
       styleOverrides: {
         root: {
-          fontFamily: "FuturaBold, sans-serif",
+          fontFamily: APP_FONT,
           fontSize: 12,
           textTransform: "none",
           color: INK,

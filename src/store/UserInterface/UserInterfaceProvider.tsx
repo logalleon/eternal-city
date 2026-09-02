@@ -13,12 +13,18 @@ export const UserInterfaceDispatchContext = createContext<
   Dispatch<UserInterfaceActions>
 >(() => undefined);
 
-export const UserInterfaceProvider: FC<{ children: ReactNode }> = ({
-  children,
-}) => {
+export const UserInterfaceProvider: FC<{
+  children: ReactNode;
+  /**
+   * Overrides the initial state. For the print pipeline, which mounts pages
+   * under a fresh provider seeded from the live one but with every authoring
+   * affordance turned off.
+   */
+  initialState?: UserInterfaceState;
+}> = ({ children, initialState }) => {
   const [state, dispatch] = useReducer(
     UserInterfaceReducer,
-    initialUserInterface,
+    initialState ?? initialUserInterface,
   );
   return (
     <UserInterfaceContext.Provider value={state}>

@@ -1,11 +1,15 @@
 import { FC, ReactNode } from "react";
 import Typography from "@mui/material/Typography";
+import { Font, fontStack } from "../types";
 
-export const Body: FC<{ children: ReactNode }> = ({ children }) => (
+export const Body: FC<{ font?: Font; children: ReactNode }> = ({
+  font,
+  children,
+}) => (
   <Typography
     variant="body1"
     sx={{
-      fontFamily: "SouvenirRegular, Georgia, serif",
+      fontFamily: fontStack(font),
       lineHeight: 1.4,
       mb: 1,
     }}

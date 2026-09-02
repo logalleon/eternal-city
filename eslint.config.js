@@ -29,4 +29,11 @@ export default tseslint.config(
       ],
     },
   },
+  // The Electron main/preload processes run on Node, not in the browser.
+  {
+    files: ["electron/**/*.{ts,tsx}"],
+    languageOptions: {
+      globals: { ...globals.node },
+    },
+  },
 );

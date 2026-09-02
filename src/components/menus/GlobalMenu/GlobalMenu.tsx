@@ -1,11 +1,14 @@
 import { useContext } from "react";
 import AppBar from "@mui/material/AppBar";
-import Toolbar from "@mui/material/Toolbar";
 import Box from "@mui/material/Box";
+import Divider from "@mui/material/Divider";
+import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import {
   BleedMenu,
   ColumnsMenu,
+  FileMenu,
+  FontMenu,
   ModeMenu,
   PageCountMenu,
   PageSizeMenu,
@@ -17,7 +20,7 @@ import {
   PageView,
   UserInterfaceContext,
 } from "../../../store/UserInterface";
-import { ACCENT } from "../../../theme";
+import { ACCENT, APP_FONT } from "../../../theme";
 
 export const GlobalMenu = () => {
   const { mode, pageView } = useContext(UserInterfaceContext);
@@ -26,11 +29,14 @@ export const GlobalMenu = () => {
   const sideBySide = pageView === PageView.SideBySide;
 
   return (
-    <AppBar position="fixed">
+    <AppBar position="fixed" className="app-bar">
+      {/* Two rows, ribbon-style: the app itself on top, page layout beneath.
+          Both live in this one AppBar so the print stylesheet can hide the
+          whole bar with a single `.app-bar` rule. */}
       <Toolbar variant="dense" sx={{ gap: 1.5 }}>
         <Typography
           sx={{
-            fontFamily: "FuturaBold, sans-serif",
+            fontFamily: APP_FONT,
             fontSize: 16,
             color: ACCENT,
             mr: 1,
@@ -38,14 +44,24 @@ export const GlobalMenu = () => {
         >
           candlelight
         </Typography>
-        <ModeMenu />
         <Box sx={{ flexGrow: 1 }} />
+        {/* File operations, then document-level settings. */}
+        <FileMenu />
+        <Divider orientation="vertical" variant="middle" flexItem />
         {editing && <PageCountMenu />}
+        {editing && <FontMenu />}
         <PageSizeMenu />
         <ColumnsMenu />
+        <BleedMenu />
+      </Toolbar>
+      {/* The layout row: how the pages are viewed on screen. */}
+      <Toolbar
+        variant="dense"
+        sx={{ gap: 1.5, borderTop: 1, borderColor: "divider" }}
+      >
+        <ModeMenu />
         <PageViewMenu />
         {sideBySide && <ZoomMenu />}
-        <BleedMenu />
       </Toolbar>
     </AppBar>
   );

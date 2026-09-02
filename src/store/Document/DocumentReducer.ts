@@ -1,16 +1,25 @@
 import { v4 } from "uuid";
 import {
   AbsolutePosition,
+  ComponentType,
+  Font,
   PAGES_PER_SHEET,
+  PAGE_SPECS,
   Page,
   PageComponent,
   PageSize,
 } from "../../types";
+import { cssLengthToIn } from "../../utils";
 
 export type DocumentState = {
   numberOfPages: number;
   // One size for the whole zine — imposition math assumes uniform pages.
   pageSize: PageSize;
+  // @generated — Stamped onto each new text block at insert; never read at
+  // render. Named for that: it is a template for future content, not a
+  // document-wide face. Document state rather than UI because it has to
+  // round-trip with the save, and only DocumentState is persisted.
+  newBlockFont: Font;
   pages: Page[];
 };
 
@@ -18,10 +27,13 @@ export enum DocumentActionTypes {
   ADD_PAGES = "ADD_PAGES",
   REMOVE_PAGES = "REMOVE_PAGES",
   SET_PAGE_SIZE = "SET_PAGE_SIZE",
+  SET_NEW_BLOCK_FONT = "SET_NEW_BLOCK_FONT",
+  LOAD_DOCUMENT = "LOAD_DOCUMENT",
   ADD_COMPONENT = "ADD_COMPONENT",
   UPDATE_COMPONENT = "UPDATE_COMPONENT",
   REMOVE_COMPONENT = "REMOVE_COMPONENT",
   MAKE_COMPONENT_ABSOLUTE = "MAKE_COMPONENT_ABSOLUTE",
+  REORDER_ABSOLUTE_COMPONENTS = "REORDER_ABSOLUTE_COMPONENTS",
 }
 
 export type DocumentActions =
@@ -36,6 +48,17 @@ export type DocumentActions =
   | {
       type: DocumentActionTypes.SET_PAGE_SIZE;
       payload: PageSize;
+    }
+  | {
+      type: DocumentActionTypes.SET_NEW_BLOCK_FONT;
+      payload: Font;
+    }
+  // @generated — The whole document at once, from Open. The payload has
+  // already passed parse() in documentStorage, so unlike the other actions
+  // this one is trusted rather than re-validated.
+  | {
+      type: DocumentActionTypes.LOAD_DOCUMENT;
+      payload: DocumentState;
     }
   | {
       type: DocumentActionTypes.ADD_COMPONENT;
@@ -68,6 +91,13 @@ export type DocumentActions =
         componentId: string;
         position: AbsolutePosition;
       };
+    }
+  // @generated — Z-order of a page's absolute objects is their array order,
+  // so re-layering is just a reorder. Payload is the full id order, bottom
+  // (level 1) first.
+  | {
+      type: DocumentActionTypes.REORDER_ABSOLUTE_COMPONENTS;
+      payload: { pageId: string; orderedIds: string[] };
     };
 
 /** One folded sheet's worth of blank pages. */
@@ -86,6 +116,7 @@ const renumber = (pages: Omit<Page, "number">[]): Page[] =>
 export const initialDocumentState: DocumentState = {
   numberOfPages: PAGES_PER_SHEET,
   pageSize: PageSize.Letter,
+  newBlockFont: Font.Souvenir,
   pages: renumber(blankSheet()),
 };
 
@@ -106,8 +137,50 @@ export const DocumentReducer = (
       const pages = renumber(state.pages.slice(0, -PAGES_PER_SHEET));
       return { ...state, pages, numberOfPages: pages.length };
     }
+    // @generated — Absolute placement is inches from trim, so the paper can't
+    // change size without carrying it: an object would otherwise keep its old
+    // offset on smaller paper and land off the page, and a cross-fold object
+    // would lose the fold it was straddling. Scaled by the ratio, which holds
+    // every object in the same relative spot. An image's `scale` rides the
+    // width ratio too, so art keeps its proportion of the page — and so a
+    // spanning image is still spanning afterwards.
     case DocumentActionTypes.SET_PAGE_SIZE: {
-      return { ...state, pageSize: action.payload };
+      const from = PAGE_SPECS[state.pageSize];
+      const to = PAGE_SPECS[action.payload];
+      const kx = cssLengthToIn(to.width) / cssLengthToIn(from.width);
+      const ky = cssLengthToIn(to.height) / cssLengthToIn(from.height);
+      return {
+        ...state,
+        pageSize: action.payload,
+        pages: state.pages.map((page) => ({
+          ...page,
+          components: page.components.map((component) => {
+            if (component.position === undefined) return component;
+            const moved = {
+              ...component,
+              position: {
+                x: component.position.x * kx,
+                y: component.position.y * ky,
+              },
+            };
+            return moved.componentType === ComponentType.Image
+              ? { ...moved, scale: (moved.scale ?? 1) * kx }
+              : moved;
+          }),
+        })),
+      };
+    }
+    // @generated — Deliberately does NOT map over pages, unlike SET_PAGE_SIZE
+    // directly above. Page size carries an invariant: positions are inches from
+    // trim and go stale when the paper changes, so existing content has to
+    // move. A font carries no invariant — nothing breaks by leaving it — and
+    // each block's font is a choice its author made, so re-fonting them here
+    // would silently throw that away. This only seeds the next insert.
+    case DocumentActionTypes.SET_NEW_BLOCK_FONT: {
+      return { ...state, newBlockFont: action.payload };
+    }
+    case DocumentActionTypes.LOAD_DOCUMENT: {
+      return action.payload;
     }
     case DocumentActionTypes.ADD_COMPONENT: {
       const { pageId, component, afterComponentId } = action.payload;
@@ -147,6 +220,13 @@ export const DocumentReducer = (
     }
     case DocumentActionTypes.REMOVE_COMPONENT: {
       const { pageId, componentId } = action.payload;
+      // A locked object refuses deletion. Guarded here rather than in the
+      // UI so no delete path can bypass it, and a refused removal returns
+      // the same state, so it burns no undo step either.
+      const doomed = state.pages
+        .find((page) => page.id === pageId)
+        ?.components.find((component) => component.id === componentId);
+      if (doomed?.locked) return state;
       return {
         ...state,
         pages: state.pages.map((page) =>
@@ -179,6 +259,38 @@ export const DocumentReducer = (
               }
             : page,
         ),
+      };
+    }
+    case DocumentActionTypes.REORDER_ABSOLUTE_COMPONENTS: {
+      // @generated — Flow components keep their relative order; the absolute
+      // ones are re-appended in the given order. The length guard rejects a
+      // stale drop so it can't duplicate or drop objects.
+      const { pageId, orderedIds } = action.payload;
+      return {
+        ...state,
+        pages: state.pages.map((page) => {
+          if (page.id !== pageId) return page;
+          const flow = page.components.filter(
+            (component) => component.position === undefined,
+          );
+          const absolute = orderedIds
+            .map((id) =>
+              page.components.find(
+                (component) => component.id === id && component.position !== undefined,
+              ),
+            )
+            .filter((component): component is PageComponent =>
+              component !== undefined,
+            );
+          if (absolute.length !== page.components.length - flow.length) {
+            return page;
+          }
+          const components = [...flow, ...absolute].map((component, i) => ({
+            ...component,
+            index: i,
+          }));
+          return { ...page, components };
+        }),
       };
     }
     default:

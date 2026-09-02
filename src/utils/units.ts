@@ -1,4 +1,4 @@
-import { PAGE_SPECS, PageSize } from "../types";
+import { NaturalSize, PAGE_SPECS, PageSize } from "../types";
 
 /** The browser's fixed CSS reference: 96 device-independent pixels per inch. */
 const PX_PER_IN = 96;
@@ -50,3 +50,14 @@ export const pxToInches = (px: number): number =>
 /** @generated — A PAGE_SPECS length to inches, for clamping drags to the page box. */
 export const cssLengthToIn = (length: string): number =>
   cssLengthToPx(length) / PX_PER_IN;
+
+/**
+ * @generated
+ * An image's printed size in inches: native pixels at 96dpi, times scale. The
+ * one place that conversion lives, so the leaf, the insert and the cross-fold
+ * test can't disagree about how big an image actually is on paper.
+ */
+export const imageSizeIn = (natural: NaturalSize, scale = 1): NaturalSize => ({
+  w: (natural.w / PX_PER_IN) * scale,
+  h: (natural.h / PX_PER_IN) * scale,
+});

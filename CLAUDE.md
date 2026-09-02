@@ -15,8 +15,9 @@ No rich-text WYSIWYG; blocks are plain text with a small set of semantic types.
 
 ## Stack
 
-Vite 5, React 18, TypeScript 5.5 (strict), MUI v6 + Emotion, Sass. No router, no test framework,
-no persistence yet — document state is in-memory and lost on reload.
+Vite 5, React 18, TypeScript 5.5 (strict), MUI v6 + Emotion, Sass. No router, no test framework.
+Persistence is a manual save to localStorage; there is no autosave, so unsaved edits are lost on
+reload.
 
 Scripts: `npm run dev`, `npm run build` (`tsc -b && vite build`), `npm run lint`.
 
@@ -123,7 +124,12 @@ Ordered. Each item is a pass.
 4. **Side-by-side view** — done. `PageView` / `Zoom` on `UserInterfaceState`, `Spread` as the
    rendering unit, `SpreadGuides`, cover-first slot order, sheet-at-a-time page count. See
    "The page model" and "The spread is the rendering unit" above.
-5. **Save / load** — serialize `DocumentState` to localStorage, plus JSON import/export.
+5. **Save / load** — localStorage half done. `SaveMenu` writes `DocumentState` under
+   `candlelight_project` as `{ version, document }`; the reducer's lazy initializer
+   ([documentStorage.ts](src/store/Document/documentStorage.ts)) reads it back on first render.
+   A save that fails validation or carries an unknown `version` is ignored, not migrated, and
+   `index` / `number` / `editing` are recomputed on load rather than trusted. Still to do: JSON
+   import/export, and a dirty flag so the author knows there is something unsaved.
 6. **Print stylesheet** — `@page { size: … ; margin: 0 }`, suppress the AppBar, spread margins, page
    borders, footers, `.page-guides` / `.spread-guides`, and all hover affordances; reset
    `--view-scale: 1`; `break-after: page` per page.

@@ -4,6 +4,7 @@ import { v4 } from "uuid";
 import { ComponentType, TitleType } from "../../../../types";
 import {
   DocumentActionTypes,
+  DocumentContext,
   DocumentDispatchContext,
 } from "../../../../store/Document";
 
@@ -13,6 +14,8 @@ export const AddTitle: FC<{
   onAdded: () => void;
 }> = ({ pageId, afterComponentId, onAdded }) => {
   const dispatch = useContext(DocumentDispatchContext);
+  // Stamped, not inherited — see AddText.
+  const { newBlockFont } = useContext(DocumentContext);
 
   const onClick = () => {
     dispatch({
@@ -27,6 +30,7 @@ export const AddTitle: FC<{
           componentType: ComponentType.Title,
           titleType: TitleType.SectionTitle,
           text: "Section Title",
+          font: newBlockFont,
         },
       },
     });

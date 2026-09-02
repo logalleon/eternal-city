@@ -3,11 +3,14 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "main": "dist-electron/main.js",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "start": "electron .",
+    "build:app": "npm run build && electron-builder"
   },
   "dependencies": {
     "@emotion/react": "^11.13.3",
@@ -25,6 +28,8 @@
     "@types/react-dom": "^18.3.0",
     "@usehatchapp/eslint-config": "^3.0.0",
     "@vitejs/plugin-react": "^4.3.1",
+    "electron": "^44.0.0",
+    "electron-builder": "^26.15.3",
     "eslint": "^9.9.0",
     "eslint-config-prettier": "^6.5.0",
     "eslint-plugin-prettier": "^3.1.2",
@@ -34,6 +39,7 @@
     "prettier-eslint": "^9.0.0",
     "typescript": "^5.5.3",
     "typescript-eslint": "^8.0.1",
-    "vite": "^5.4.1"
+    "vite": "^5.4.1",
+    "vite-plugin-electron": "^1.1.1"
   }
 }
