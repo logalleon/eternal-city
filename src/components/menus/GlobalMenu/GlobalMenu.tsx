@@ -7,6 +7,7 @@ import Typography from "@mui/material/Typography";
 import {
   BleedMenu,
   ColumnsMenu,
+  EditorMenu,
   FileMenu,
   FontMenu,
   ModeMenu,
@@ -20,7 +21,7 @@ import {
   PageView,
   UserInterfaceContext,
 } from "../../../store/UserInterface";
-import { ACCENT, APP_FONT } from "../../../theme";
+import { APP_FONT } from "../../../theme";
 
 export const GlobalMenu = () => {
   const { mode, pageView } = useContext(UserInterfaceContext);
@@ -38,7 +39,7 @@ export const GlobalMenu = () => {
           sx={{
             fontFamily: APP_FONT,
             fontSize: 16,
-            color: ACCENT,
+            color: "text.primary",
             mr: 1,
           }}
         >
@@ -62,6 +63,10 @@ export const GlobalMenu = () => {
         <ModeMenu />
         <PageViewMenu />
         {sideBySide && <ZoomMenu />}
+        <Box sx={{ flexGrow: 1 }} />
+        {/* The editor's own look, apart from the page controls: it changes
+            nothing about the zine. */}
+        <EditorMenu />
       </Toolbar>
     </AppBar>
   );

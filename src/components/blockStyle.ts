@@ -7,7 +7,7 @@ import {
   TitleType,
   fontStack,
 } from "../types";
-import { ACCENT, INK } from "../theme";
+import { ACCENT, INK, INK_SECONDARY } from "../theme";
 
 /**
  * @generated
@@ -76,7 +76,7 @@ export const TITLE_STYLE: Record<TitleType, LeafStyle> = {
 
 export const TEXT_STYLE: LeafStyle = {
   variant: "body1",
-  color: "text.primary",
+  color: INK,
   lineHeight: 1.4,
   mb: 1,
 };
@@ -85,7 +85,7 @@ export const BYLINE_STYLE: LeafStyle = {
   variant: "subtitle2",
   fontWeight: 400,
   fontStyle: "italic",
-  color: "text.secondary",
+  color: INK_SECONDARY,
   mb: 1,
 };
 

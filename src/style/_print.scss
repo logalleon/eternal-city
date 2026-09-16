@@ -14,6 +14,13 @@
 }
 
 @media print {
+  // The desk color is screen-only. Electron prints backgrounds, so a dark
+  // chrome would otherwise bleed onto every sheet.
+  body {
+    background: white;
+    color: var(--ink);
+  }
+
   // The screen view — app bar, scaled spreads, all of it — yields entirely.
   // !important is load-bearing: Emotion injects MUI's styles at runtime, after
   // this stylesheet, so at equal specificity a later

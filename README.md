@@ -33,3 +33,5 @@ npm run build:app  # dist/ + dist-electron/ + an unsigned .app in release/
 time you open one — right-click → Open (or `xattr -c` on the .app) to get past
 it. No notarization, no auto-update; this is a personal tool shared as-is,
 without warranty.
+
+I built this tool out of my own dissastifaction with the existing editors out there. Some felt incredibly heavy for what the spirit of a zine should be (i.e. InDesign, Scribus). Others just felt inaddequate for what I was trying to do (Pages, I'm looking at you and your clunky, not-true-to-form print sizes).

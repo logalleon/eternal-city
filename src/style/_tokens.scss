@@ -4,6 +4,11 @@
   --accent: #8c2f2f; // oxblood
   --hairline: #777;
 
+  // The chrome's ink and paper — the desk behind the pages, never the pages.
+  // Overridden on :root by ChromeTheme.tsx from the editor colors.
+  --chrome-ink: var(--ink);
+  --chrome-paper: var(--paper);
+
   // Print guides. Screen-only, so they sit outside the theme palette.
   --guide-bleed: #c1440e;
   --guide-safe: #2f5d8c;

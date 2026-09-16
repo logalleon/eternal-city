@@ -33,8 +33,9 @@ Two stores, composed in [src/store/Store.tsx](src/store/Store.tsx):
 Each store is the same four-part pattern: a reducer, a state context, a dispatch context, and a
 `withXProvider` HOC. Store access is always `useContext(SomeContext)` directly — no wrapper hooks.
 Follow the existing pattern when adding a store or an action rather than introducing a new one.
-The one custom hook in the codebase is
-[useViewScale](src/components/useViewScale.ts), because measuring an element is not reducer work.
+Side effects that are not reducer work — measuring an element, subscribing to the Electron bridge,
+a document-level keydown — live in small custom hooks next to the component that owns them (see
+[useViewScale](src/components/useViewScale.ts) and `FileMenu/hooks/`).
 
 Render chain: [src/index.tsx](src/index.tsx) → `ThemeProvider` → `Store` → `App` →
 `GlobalMenu` + `Document` → `Spread` → `Page` → `Block` → `Editable` → leaf
@@ -102,10 +103,17 @@ what the author sees on screen belongs in `UserInterfaceState`.
 - **Physical units for anything printable.** Page geometry is expressed in `in` / `mm`, never `px`.
   The browser converts at 96dpi for screen, and the same values stay correct when a print
   stylesheet and `@page` rules land.
-- **Prefer small files.** Warn past 400 lines.
+- **Prefer small files.** Split a component past ~200 lines into a folder: `Name/index.tsx` for
+  the component, `Name/components/` for leaf JSX, `Name/hooks/` for effects, and a plain `.ts`
+  for helpers. PascalCase throughout. `FileMenu/` is the model.
 - Chrome is MUI + [src/theme.ts](src/theme.ts); `_buttons.scss` and `_menus.scss` are intentionally
   empty. Colors are duplicated by hand between `theme.ts` and
   [src/style/_tokens.scss](src/style/_tokens.scss) — keep them in sync.
+- **Chrome colors are per machine, not per document.** `editor` on `UserInterfaceState` holds an
+  optional ink and paper for the app bar, menus, and the desk behind the pages. `ChromeTheme`
+  builds the MUI theme from them and publishes `--chrome-ink` / `--chrome-paper` on `:root`;
+  `editorStorage.ts` persists them under `candlelight_editor`. The pages keep `--ink` / `--paper`
+  and the `INK` / `PAPER` block defaults untouched, and the print stylesheet resets the body.
 
 ## Roadmap
 

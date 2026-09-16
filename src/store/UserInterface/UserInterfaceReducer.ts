@@ -1,3 +1,5 @@
+import { BlockColor } from "../../types";
+
 export enum Mode {
   EditingMode = "EditingMode",
   ViewingMode = "ViewingMode",
@@ -22,6 +24,17 @@ export enum Zoom {
   Actual = "Actual",
 }
 
+/**
+ * @generated — The chrome's own ink and paper: the app bar, buttons, menus,
+ * and the desk the pages sit on. Never the pages themselves — those are the
+ * artifact and stay ink-on-paper whatever the author picks here. Absent means
+ * the theme default (see theme.ts).
+ */
+export type EditorColors = {
+  ink?: BlockColor;
+  paper?: BlockColor;
+};
+
 export type UserInterfaceState = {
   mode: Mode;
   columns: Columns;
@@ -34,6 +47,9 @@ export type UserInterfaceState = {
   // @generated — The selected absolute object, set only via the object
   // viewer. Selection is a viewing concern; it never prints.
   selectedComponentId: string | null;
+  // @generated — Persisted across sessions (see editorStorage), unlike the
+  // rest of this state, because a reader who chose a dark desk wants it back.
+  editor: EditorColors;
 };
 
 export enum UserInterfaceActionTypes {
@@ -43,6 +59,7 @@ export enum UserInterfaceActionTypes {
   SET_PAGE_VIEW = "SET_PAGE_VIEW",
   SET_ZOOM = "SET_ZOOM",
   SET_SELECTED_COMPONENT = "SET_SELECTED_COMPONENT",
+  SET_EDITOR_COLORS = "SET_EDITOR_COLORS",
 }
 
 export type UserInterfaceActions =
@@ -70,6 +87,12 @@ export type UserInterfaceActions =
   | {
       type: UserInterfaceActionTypes.SET_SELECTED_COMPONENT;
       payload: string | null;
+    }
+  // @generated — Merged, so one row of the picker can change without
+  // restating the other. An explicit undefined clears back to the default.
+  | {
+      type: UserInterfaceActionTypes.SET_EDITOR_COLORS;
+      payload: Partial<EditorColors>;
     };
 
 export const initialUserInterface: UserInterfaceState = {
@@ -79,6 +102,7 @@ export const initialUserInterface: UserInterfaceState = {
   pageView: PageView.Single,
   zoom: Zoom.Fit,
   selectedComponentId: null,
+  editor: {},
 };
 
 export const UserInterfaceReducer = (
@@ -116,6 +140,11 @@ export const UserInterfaceReducer = (
       return {
         ...state,
         selectedComponentId: payload,
+      };
+    case UserInterfaceActionTypes.SET_EDITOR_COLORS:
+      return {
+        ...state,
+        editor: { ...state.editor, ...payload },
       };
     default:
       return state;

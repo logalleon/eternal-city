@@ -10,7 +10,8 @@
 @import "print";
 
 body {
-  background: white;
+  background: var(--chrome-paper);
+  color: var(--chrome-ink);
   // The chrome's face — same stack as APP_FONT in theme.ts, kept in sync by
   // hand like the color tokens.
   font-family: "Special Elite", "Courier New", monospace;

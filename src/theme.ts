@@ -1,5 +1,6 @@
 import { createTheme } from "@mui/material/styles";
 import { Font, fontStack } from "./types";
+import type { EditorColors } from "./store/UserInterface/UserInterfaceReducer";
 
 /**
  * Minimal print-zine theme: black-on-white "paper" with a single oxblood accent.
@@ -15,16 +16,40 @@ import { Font, fontStack } from "./types";
 export const APP_FONT = fontStack(Font.SpecialElite);
 
 export const INK = "#111";
+/** The page's quieter ink (bylines). MUI's light-mode secondary, pinned so the
+ * artifact never follows the editor's ink. */
+export const INK_SECONDARY = "rgba(0, 0, 0, 0.6)";
 export const PAPER = "#ffffff";
 export const ACCENT = "#8c2f2f"; // oxblood
 
-export const theme = createTheme({
+/**
+ * @generated
+ * Chrome buttons rest slightly faded and come up to full ink on hover. One
+ * rule for every button so the editor reads the same in any ink and paper —
+ * a hover color would have to be chosen against each pairing.
+ */
+const BUTTON_REST_OPACITY = 0.7;
+const hoverable = {
+  opacity: BUTTON_REST_OPACITY,
+  transition: "opacity 0.1s ease",
+  "&:hover": { opacity: 1 },
+};
+
+/**
+ * @generated
+ * The chrome theme for a given ink and paper. INK and PAPER above stay the
+ * defaults for blocks (see blockStyle) — this only recolors the app itself,
+ * which is why the accent is not a parameter: it is the one color the chrome
+ * and the artifact share.
+ */
+export const createChromeTheme = ({ ink = INK, paper = PAPER }: EditorColors) =>
+  createTheme({
   palette: {
     mode: "light",
     primary: { main: ACCENT },
-    background: { default: PAPER, paper: PAPER },
-    text: { primary: INK },
-    divider: INK,
+    background: { default: paper, paper },
+    text: { primary: ink },
+    divider: ink,
   },
   shape: { borderRadius: 0 },
   typography: {
@@ -45,19 +70,19 @@ export const theme = createTheme({
       defaultProps: { elevation: 0, color: "inherit" },
       styleOverrides: {
         root: {
-          backgroundColor: PAPER,
-          borderBottom: `1px solid ${INK}`,
+          backgroundColor: paper,
+          borderBottom: `1px solid ${ink}`,
         },
       },
     },
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
-        root: { minHeight: 32 },
+        root: { minHeight: 32, ...hoverable },
         outlined: {
-          borderColor: INK,
-          color: INK,
-          "&:hover": { borderColor: ACCENT, color: ACCENT, background: "none" },
+          borderColor: ink,
+          color: ink,
+          "&:hover": { borderColor: ink, background: "none" },
         },
       },
     },
@@ -67,20 +92,24 @@ export const theme = createTheme({
           fontFamily: APP_FONT,
           fontSize: 12,
           textTransform: "none",
-          color: INK,
-          borderColor: INK,
+          color: ink,
+          borderColor: ink,
+          ...hoverable,
           "&.Mui-selected": {
-            color: PAPER,
-            backgroundColor: ACCENT,
-            "&:hover": { backgroundColor: ACCENT },
+            color: paper,
+            backgroundColor: ink,
+            "&:hover": { backgroundColor: ink },
           },
         },
       },
     },
     MuiIconButton: {
       styleOverrides: {
-        root: { color: INK, "&:hover": { color: ACCENT } },
+        root: { color: ink, ...hoverable },
       },
     },
   },
 });
+
+/** The default chrome, for anything that needs a theme outside ChromeTheme. */
+export const theme = createChromeTheme({});

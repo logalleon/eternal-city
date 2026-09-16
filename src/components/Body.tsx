@@ -8,7 +8,7 @@ export const Body: FC<{
   font?: BlockFont;
   /** @generated — px override; absent = the variant's size. */
   fontSize?: number;
-  /** @generated — ink override; absent = the theme's body ink. */
+  /** @generated — ink override; absent = the page's ink. */
   color?: BlockColor;
   /** @generated — highlighter behind the words; absent = none. */
   highlight?: BlockColor;

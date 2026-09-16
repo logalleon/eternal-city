@@ -1,10 +1,17 @@
-import { createContext, Dispatch, ReactNode, useReducer } from "react";
+import {
+  createContext,
+  Dispatch,
+  ReactNode,
+  useEffect,
+  useReducer,
+} from "react";
 import {
   UserInterfaceActions,
   UserInterfaceReducer,
   UserInterfaceState,
   initialUserInterface,
 } from "./UserInterfaceReducer";
+import { loadEditorColors, saveEditorColors } from "./editorStorage";
 import type { FC } from "react";
 
 export const UserInterfaceContext =
@@ -12,6 +19,13 @@ export const UserInterfaceContext =
 export const UserInterfaceDispatchContext = createContext<
   Dispatch<UserInterfaceActions>
 >(() => undefined);
+
+// @generated — Lazy, like the document's initializer: the saved chrome colors
+// land on the first render instead of flashing the defaults and swapping.
+const initializeUserInterfaceState = (): UserInterfaceState => ({
+  ...initialUserInterface,
+  editor: loadEditorColors(),
+});
 
 export const UserInterfaceProvider: FC<{
   children: ReactNode;
@@ -24,8 +38,15 @@ export const UserInterfaceProvider: FC<{
 }> = ({ children, initialState }) => {
   const [state, dispatch] = useReducer(
     UserInterfaceReducer,
-    initialState ?? initialUserInterface,
+    initialState,
+    (seed) => seed ?? initializeUserInterfaceState(),
   );
+  // @generated — The one piece of UI state that outlives the session. Writing
+  // on every change (rather than from the menu) keeps persistence next to the
+  // state it persists. A seeded provider never changes these, so it never writes.
+  useEffect(() => {
+    if (!initialState) saveEditorColors(state.editor);
+  }, [initialState, state.editor]);
   return (
     <UserInterfaceContext.Provider value={state}>
       <UserInterfaceDispatchContext.Provider value={dispatch}>

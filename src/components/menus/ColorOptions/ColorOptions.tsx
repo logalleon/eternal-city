@@ -3,15 +3,20 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import { BlockColor, PICKER_FALLBACK, SWATCHES, colorLabel } from "../../../types";
-import { ACCENT, INK, PAPER } from "../../../theme";
+import { ACCENT } from "../../../theme";
 
 const SWATCH_SIZE = 22;
 
-/** Every cell is the same square, so the grid stays a grid. @generated */
+/**
+ * Every cell is the same square, so the grid stays a grid. The border and the
+ * clear cell take palette keys, not INK/PAPER, so they follow the chrome
+ * colors the picker itself can change. @generated
+ */
 const cell = {
   width: SWATCH_SIZE,
   height: SWATCH_SIZE,
-  border: `1px solid ${INK}`,
+  border: 1,
+  borderColor: "text.primary",
   boxSizing: "border-box" as const,
 };
 
@@ -76,7 +81,7 @@ export const ColorOptions: FC<{
         onClick={() => onSelect(undefined)}
         sx={{
           ...cell,
-          backgroundColor: PAPER,
+          backgroundColor: "background.paper",
           backgroundImage: `linear-gradient(to top right, transparent calc(50% - 1px), ${ACCENT} calc(50% - 1px), ${ACCENT} calc(50% + 1px), transparent calc(50% + 1px))`,
           ...(value === undefined ? selectedRing : {}),
         }}
@@ -96,7 +101,7 @@ export const ColorOptions: FC<{
           gridColumn: "span 2",
           width: SWATCH_SIZE * 2 + 4,
           padding: 0,
-          background: PAPER,
+          background: "background.paper",
           cursor: "pointer",
         }}
       />
