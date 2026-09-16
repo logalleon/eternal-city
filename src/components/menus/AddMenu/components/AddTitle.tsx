@@ -15,7 +15,7 @@ export const AddTitle: FC<{
 }> = ({ pageId, afterComponentId, onAdded }) => {
   const dispatch = useContext(DocumentDispatchContext);
   // Stamped, not inherited — see AddText.
-  const { newBlockFont } = useContext(DocumentContext);
+  const { newBlockFont, newBlockFontSize } = useContext(DocumentContext);
 
   const onClick = () => {
     dispatch({
@@ -31,6 +31,7 @@ export const AddTitle: FC<{
           titleType: TitleType.SectionTitle,
           text: "Section Title",
           font: newBlockFont,
+          fontSize: newBlockFontSize,
         },
       },
     });

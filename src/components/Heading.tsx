@@ -1,44 +1,32 @@
 import { FC, ReactNode } from "react";
 import Typography from "@mui/material/Typography";
-import { Font, TitleType, fontStack } from "../types";
-import { ACCENT, INK } from "../theme";
-
-const VARIANT: Record<TitleType, "h3" | "h4" | "h5" | "h6"> = {
-  [TitleType.ZineTitle]: "h3",
-  [TitleType.ZineSubtitle]: "h4",
-  [TitleType.SectionTitle]: "h5",
-  [TitleType.Subtitle]: "h6",
-};
-
-// Zine + section titles carry the oxblood accent; sub-headings stay ink.
-const COLOR: Record<TitleType, string> = {
-  [TitleType.ZineTitle]: ACCENT,
-  [TitleType.ZineSubtitle]: INK,
-  [TitleType.SectionTitle]: ACCENT,
-  [TitleType.Subtitle]: INK,
-};
+import { BlockColor, BlockFont, TitleType } from "../types";
+import { TITLE_STYLE, leafSx } from "./blockStyle";
+import { Highlight } from "./Highlight";
 
 /**
- * Weight is pinned to 700 rather than left to the h3-h6 variants, which supply
- * 400 (h3-h5) or 500 (h6). Cuts are chosen by descriptor now, so the weight is
- * what actually selects the bold file — or gets it synthesized on a typeface
- * that has only one.
+ * Variant, weight and ink per title type come from TITLE_STYLE, which
+ * Editable's inline field reads too — the field has to wrap identically to the
+ * rendered block.
  */
 export const Heading: FC<{
   titleType: TitleType;
-  font?: Font;
+  font?: BlockFont;
+  /** @generated — px override; absent = the variant's size. */
+  fontSize?: number;
+  /** @generated — ink override; absent = this title type's own color. */
+  color?: BlockColor;
+  /** @generated — highlighter behind the words; absent = none. */
+  highlight?: BlockColor;
   children: ReactNode;
-}> = ({ titleType, font, children }) => (
-  <Typography
-    variant={VARIANT[titleType]}
-    sx={{
-      fontFamily: fontStack(font),
-      fontWeight: 700,
-      color: COLOR[titleType],
-      lineHeight: 1.15,
-      mb: 0.5,
-    }}
-  >
-    {children}
-  </Typography>
-);
+}> = ({ titleType, font, fontSize, color, highlight, children }) => {
+  const style = TITLE_STYLE[titleType];
+  return (
+    <Typography
+      variant={style.variant}
+      sx={{ ...leafSx(style, { font, fontSize, color }), mb: style.mb }}
+    >
+      <Highlight color={highlight}>{children}</Highlight>
+    </Typography>
+  );
+};

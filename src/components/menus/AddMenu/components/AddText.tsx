@@ -16,7 +16,7 @@ export const AddText: FC<{
   const dispatch = useContext(DocumentDispatchContext);
   // Stamped, not inherited: changing the document's font later leaves this
   // block alone.
-  const { newBlockFont } = useContext(DocumentContext);
+  const { newBlockFont, newBlockFontSize } = useContext(DocumentContext);
 
   const onClick = () => {
     dispatch({
@@ -31,6 +31,7 @@ export const AddText: FC<{
           componentType: ComponentType.Text,
           text: "Body text",
           font: newBlockFont,
+          fontSize: newBlockFontSize,
         },
       },
     });

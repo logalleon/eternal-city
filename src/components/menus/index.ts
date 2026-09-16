@@ -1,3 +1,3 @@
 export * from "./GlobalMenu";
 export * from "./AddMenu";
-export * from "./BlockFontMenu";
+export * from "./BlockContextMenu";

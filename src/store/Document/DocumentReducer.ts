@@ -1,6 +1,7 @@
 import { v4 } from "uuid";
 import {
   AbsolutePosition,
+  BlockFont,
   ComponentType,
   Font,
   PAGES_PER_SHEET,
@@ -18,8 +19,13 @@ export type DocumentState = {
   // @generated — Stamped onto each new text block at insert; never read at
   // render. Named for that: it is a template for future content, not a
   // document-wide face. Document state rather than UI because it has to
-  // round-trip with the save, and only DocumentState is persisted.
-  newBlockFont: Font;
+  // round-trip with the save, and only DocumentState is persisted. Widened
+  // from Font to BlockFont when system fonts arrived: a family name is data,
+  // not an enum member this build must know.
+  newBlockFont: BlockFont;
+  // @generated — Stamped alongside newBlockFont. Absent = let each leaf
+  // variant pick its size, which is what every document before this field did.
+  newBlockFontSize?: number;
   pages: Page[];
 };
 
@@ -28,6 +34,7 @@ export enum DocumentActionTypes {
   REMOVE_PAGES = "REMOVE_PAGES",
   SET_PAGE_SIZE = "SET_PAGE_SIZE",
   SET_NEW_BLOCK_FONT = "SET_NEW_BLOCK_FONT",
+  SET_NEW_BLOCK_FONT_SIZE = "SET_NEW_BLOCK_FONT_SIZE",
   LOAD_DOCUMENT = "LOAD_DOCUMENT",
   ADD_COMPONENT = "ADD_COMPONENT",
   UPDATE_COMPONENT = "UPDATE_COMPONENT",
@@ -51,7 +58,13 @@ export type DocumentActions =
     }
   | {
       type: DocumentActionTypes.SET_NEW_BLOCK_FONT;
-      payload: Font;
+      payload: BlockFont;
+    }
+  // @generated — The input clamps before dispatching; undefined clears the
+  // override so inserts fall back to each leaf variant's size.
+  | {
+      type: DocumentActionTypes.SET_NEW_BLOCK_FONT_SIZE;
+      payload: number | undefined;
     }
   // @generated — The whole document at once, from Open. The payload has
   // already passed parse() in documentStorage, so unlike the other actions
@@ -179,6 +192,11 @@ export const DocumentReducer = (
     case DocumentActionTypes.SET_NEW_BLOCK_FONT: {
       return { ...state, newBlockFont: action.payload };
     }
+    // @generated — Like SET_NEW_BLOCK_FONT above: seeds only the next insert,
+    // never touches existing blocks.
+    case DocumentActionTypes.SET_NEW_BLOCK_FONT_SIZE: {
+      return { ...state, newBlockFontSize: action.payload };
+    }
     case DocumentActionTypes.LOAD_DOCUMENT: {
       return action.payload;
     }
@@ -202,6 +220,18 @@ export const DocumentReducer = (
     }
     case DocumentActionTypes.UPDATE_COMPONENT: {
       const { pageId, componentId, changes } = action.payload;
+      // @generated — A locked object refuses to be moved or resized, the same
+      // way it refuses deletion below and for the same reason: re-placing art
+      // by eye is the slow thing to redo. Narrow on purpose — only placement
+      // is frozen, so the object can still be re-inked, re-fonted, and above
+      // all unlocked, which is itself an UPDATE_COMPONENT. Refusing returns
+      // the same state, so it burns no undo step.
+      if ("position" in changes || "scale" in changes) {
+        const pinned = state.pages
+          .find((page) => page.id === pageId)
+          ?.components.find((component) => component.id === componentId);
+        if (pinned?.locked) return state;
+      }
       return {
         ...state,
         pages: state.pages.map((page) =>

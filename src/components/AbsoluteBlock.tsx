@@ -49,6 +49,16 @@ export const AbsoluteBlock: FC<{
   const { pageSize } = useContext<DocumentState>(DocumentContext);
   const dispatch = useContext(DocumentDispatchContext);
   const selected = mode === Mode.EditingMode && selectedComponentId === component.id;
+  /**
+   * A locked object stays selectable — you have to select it to unlock it —
+   * but it does not move or resize. Lock started as delete protection only,
+   * which made it a half-lock: the object it was protecting could still be
+   * dragged off its place by a stray press, and re-placing art by eye is the
+   * slow part to redo. The reducer refuses the same changes, so this is the
+   * affordance and not the enforcement.
+   */
+  const locked = component.locked === true;
+  const movable = selected && !locked;
 
   // This block's own in-flight gesture, if the active one is its. Everything
   // renders from `live` so the committed and previewed paths can't diverge.
@@ -207,27 +217,32 @@ export const AbsoluteBlock: FC<{
   return (
     <Box
       ref={blockRef}
-      className={`absolute-block${selected ? " is-selected" : ""}`}
+      className={`absolute-block${selected ? " is-selected" : ""}${
+        locked ? " is-locked" : ""
+      }`}
       style={
         {
           left: `${position.x}in`,
           top: `${position.y}in`,
           // No width cap: an image may overspill trim in either direction,
           // and the print crop takes the excess off.
-          pointerEvents: selected ? "auto" : "none",
+          // Locked keeps the object inert, exactly like an unselected one:
+          // taking the pointer only to ignore it would swallow clicks meant
+          // for whatever sits beneath.
+          pointerEvents: movable ? "auto" : "none",
           // Stacks within .page-absolute (layer 2 of the reserved scale),
           // never against the guides or cross-fold layers.
           zIndex,
         } as CSSProperties
       }
-      onPointerDown={selected ? onPointerDown : undefined}
-      onPointerMove={selected ? onPointerMove : undefined}
-      onPointerUp={selected ? onPointerUp : undefined}
+      onPointerDown={movable ? onPointerDown : undefined}
+      onPointerMove={movable ? onPointerMove : undefined}
+      onPointerUp={movable ? onPointerUp : undefined}
     >
       {/* `live` already carries the in-flight placement, so the leaf renders
           the gesture without anything being dispatched per move. */}
       {renderLeaf(live)}
-      {selected && isImage && (
+      {movable && isImage && (
         <span
           className="absolute-block__handle"
           onPointerDown={onResizeDown}

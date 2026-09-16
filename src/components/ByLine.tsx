@@ -1,26 +1,26 @@
 import { FC, ReactNode } from "react";
 import Typography from "@mui/material/Typography";
-import { Font, fontStack } from "../types";
+import { BlockColor, BlockFont } from "../types";
+import { BYLINE_STYLE, leafSx } from "./blockStyle";
+import { Highlight } from "./Highlight";
 
-/**
- * Weight is pinned to 400 rather than inherited from the subtitle2 variant's
- * 500: now that cuts are chosen by descriptor, 500 would let font-matching
- * reach for a bold-italic file on a typeface that ships one.
- */
-export const ByLine: FC<{ font?: Font; children: ReactNode }> = ({
-  font,
-  children,
-}) => (
+export const ByLine: FC<{
+  font?: BlockFont;
+  /** @generated — px override; absent = the variant's size. */
+  fontSize?: number;
+  /** @generated — ink override; absent = the theme's secondary text. */
+  color?: BlockColor;
+  /** @generated — highlighter behind the words; absent = none. */
+  highlight?: BlockColor;
+  children: ReactNode;
+}> = ({ font, fontSize, color, highlight, children }) => (
   <Typography
-    variant="subtitle2"
+    variant={BYLINE_STYLE.variant}
     sx={{
-      fontFamily: fontStack(font),
-      fontWeight: 400,
-      fontStyle: "italic",
-      color: "text.secondary",
-      mb: 1,
+      ...leafSx(BYLINE_STYLE, { font, fontSize, color }),
+      mb: BYLINE_STYLE.mb,
     }}
   >
-    {children}
+    <Highlight color={highlight}>{children}</Highlight>
   </Typography>
 );

@@ -61,6 +61,17 @@ export const FONT_SPECS: Record<Font, FontSpec> = {
 export const FONTS = Object.values(Font);
 
 /**
+ * @generated — A system-installed typeface, named by family. The `& {}` brand
+ * keeps Font's members in autocomplete while admitting any family string, so a
+ * save from a machine with fonts this one lacks still typechecks — and, per
+ * documentStorage, still loads.
+ */
+export type SystemFont = string & {};
+
+/** Any face a text block can carry: bundled, or installed on this machine. */
+export type BlockFont = Font | SystemFont;
+
+/**
  * The CSS stack for a block's face.
  *
  * Falling back to Souvenir is what makes a block saved before fonts existed
@@ -68,7 +79,29 @@ export const FONTS = Object.values(Font);
  * that wants them — a heading asks for 700 and a byline for italic, and the
  * browser resolves that to a real cut or a synthesized one per typeface.
  */
-export const fontStack = (font?: Font): string => {
-  const spec = FONT_SPECS[font ?? Font.Souvenir];
-  return `${spec.family}, ${spec.fallback}`;
+export const fontStack = (font?: BlockFont): string => {
+  const spec = FONT_SPECS[(font as Font) ?? Font.Souvenir];
+  // A system face: the family verbatim, with a generic tail so a family this
+  // machine doesn't have still reads as prose rather than as a UA guess.
+  return spec ? `${spec.family}, ${spec.fallback}` : `"${font}", serif`;
 };
+
+/**
+ * @generated — The menu/tooltip name for a face: the curated label for a
+ * bundled font, the family itself for a system one, Souvenir for none.
+ */
+export const fontLabel = (font?: BlockFont): string => {
+  if (font === undefined) return FONT_SPECS[Font.Souvenir].label;
+  return FONT_SPECS[font as Font]?.label ?? font;
+};
+
+/**
+ * @generated — Block font sizes are px (MUI's typography unit, rendered at
+ * 96dpi like everything else), free-input and clamped. Absent size = the leaf
+ * variant's, so every pre-override document renders exactly as it did.
+ */
+export const MIN_FONT_SIZE = 4;
+export const MAX_FONT_SIZE = 64;
+
+export const clampFontSize = (value: number): number =>
+  Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(value)));

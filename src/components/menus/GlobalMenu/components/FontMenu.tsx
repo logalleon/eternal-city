@@ -1,9 +1,10 @@
 import { useContext, useState } from "react";
 import Button from "@mui/material/Button";
 import Menu from "@mui/material/Menu";
-import MenuItem from "@mui/material/MenuItem";
 import { TextFields } from "@mui/icons-material";
-import { FONTS, FONT_SPECS, Font, fontStack } from "../../../../types";
+import { BlockFont, fontLabel } from "../../../../types";
+import { FontOptions } from "../../FontOptions";
+import { FontSizeInput } from "../../FontSizeInput";
 import {
   DocumentActionTypes,
   DocumentContext,
@@ -11,22 +12,24 @@ import {
 } from "../../../../store/Document";
 
 /**
- * The face each new text block is stamped with. Six options, so it takes the
- * popover idiom rather than a ToggleButtonGroup.
+ * The face and size each new text block is stamped with. The list is shared
+ * with BlockFontMenu (see FontOptions): the bundled faces, then this machine's
+ * installed families.
  *
  * Icon-only: the toolbar is already at capacity, and "Permanent Marker" as
  * button text is half again the longest page-size label. The current choice
- * shows in the tooltip and as the selected item.
+ * shows in the tooltip and as the selected item; the size field beside the
+ * button is the new-block size, "Auto" = the leaf variant's own.
  *
  * Editing-mode only, like PageCountMenu — it does nothing except at insert.
  */
 export const FontMenu = () => {
-  const { newBlockFont } = useContext(DocumentContext);
+  const { newBlockFont, newBlockFontSize } = useContext(DocumentContext);
   const dispatch = useContext(DocumentDispatchContext);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const close = () => setAnchorEl(null);
 
-  const select = (font: Font) => () => {
+  const select = (font: BlockFont) => {
     dispatch({ type: DocumentActionTypes.SET_NEW_BLOCK_FONT, payload: font });
     close();
   };
@@ -36,26 +39,32 @@ export const FontMenu = () => {
       <Button
         variant="outlined"
         size="small"
-        aria-label={`font for new text: ${FONT_SPECS[newBlockFont].label}`}
-        title={`New text: ${FONT_SPECS[newBlockFont].label}`}
+        aria-label={`font for new text: ${fontLabel(newBlockFont)}`}
+        title={`New text: ${fontLabel(newBlockFont)}`}
         onClick={(e) => setAnchorEl(e.currentTarget)}
         sx={{ minWidth: 0, px: 1 }}
       >
         <TextFields fontSize="small" />
       </Button>
-      <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={close}>
-        {FONTS.map((font) => (
-          <MenuItem
-            key={font}
-            selected={font === newBlockFont}
-            onClick={select(font)}
-            // Each option previews itself — the fastest way to pick a face.
-            sx={{ fontFamily: fontStack(font) }}
-          >
-            {FONT_SPECS[font].label}
-          </MenuItem>
-        ))}
+      <FontSizeInput
+        value={newBlockFontSize}
+        onCommit={(size) =>
+          dispatch({
+            type: DocumentActionTypes.SET_NEW_BLOCK_FONT_SIZE,
+            payload: size,
+          })
+        }
+      />
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={close}
+        // System families run into the hundreds; scroll rather than tower.
+        slotProps={{ paper: { sx: { maxHeight: 360 } } }}
+      >
+        <FontOptions current={newBlockFont} onSelect={select} />
       </Menu>
     </>
   );
 };
+

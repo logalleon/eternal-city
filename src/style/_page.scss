@@ -231,6 +231,14 @@
     user-select: none;
     touch-action: none;
   }
+
+  // @generated — Selected but locked: still outlined, so the object viewer's
+  // chip and the page agree on what's selected, but nothing here is a grab
+  // handle. Dotted rather than dashed says "pinned" at a glance.
+  &.is-locked.is-selected {
+    outline-style: dotted;
+    cursor: default;
+  }
 }
 
 // Per-page list of that page's absolute objects; the only route to selecting

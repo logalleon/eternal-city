@@ -1,7 +1,9 @@
 import {
+  BlockFont,
+  clampFontSize,
   ComponentType,
-  FONTS,
   Font,
+  isBlockColor,
   PAGES_PER_SHEET,
   Page,
   PageComponent,
@@ -88,12 +90,18 @@ const validPages = (value: unknown): value is Page[] =>
  * UI that should never come back from a save, so all three are recomputed here
  * instead of being trusted.
  *
- * An unrecognised `font` is dropped here rather than rejected in
+ * A `font` that isn't a string is dropped here rather than rejected in
  * `validComponent`, and that placement is the point: rejecting one block
- * rejects the whole document. The font set is expected to change, so a save
- * naming a font this build no longer has must still load — the block just
- * falls back to Souvenir. Nothing about the artifact is lost that the author
- * can't see and fix.
+ * rejects the whole document. Since system fonts arrived the value is an open
+ * set — any family string is kept as-is, and a save naming a font this machine
+ * doesn't have still loads; it just falls through the CSS stack. A `fontSize`
+ * that isn't a usable number is dropped the same way, and a usable one is
+ * clamped — a hand-edited save saying 200 shouldn't throw its block away.
+ *
+ * @generated — `color` and `highlight` are dropped unless they are `#rrggbb`.
+ * Stricter than `font`, and deliberately so: an unknown family degrades to the
+ * next face in the stack, but an unparseable color makes the whole `sx` rule
+ * invalid and the block renders in a color nobody chose.
  */
 const normalize = (pages: Page[]): Page[] =>
   pages.map((page, i) => ({
@@ -103,8 +111,23 @@ const normalize = (pages: Page[]): Page[] =>
       ...component,
       index,
       editing: false,
-      ...("font" in component && !FONTS.includes(component.font as Font)
+      ...("font" in component && typeof component.font !== "string"
         ? { font: undefined }
+        : {}),
+      ...("fontSize" in component
+        ? {
+            fontSize:
+              typeof component.fontSize === "number" &&
+              Number.isFinite(component.fontSize)
+                ? clampFontSize(component.fontSize)
+                : undefined,
+          }
+        : {}),
+      ...("color" in component && !isBlockColor(component.color)
+        ? { color: undefined }
+        : {}),
+      ...("highlight" in component && !isBlockColor(component.highlight)
+        ? { highlight: undefined }
         : {}),
     })),
   }));
@@ -119,10 +142,20 @@ export const parse = (raw: string): DocumentState | null => {
     return null;
   }
   // The undefined arm matters: saves written before fonts existed carry no
-  // newBlockFont, and a bare membership test would reject every one of them.
+  // newBlockFont, and any string is a legal face now that system fonts are in
+  // — only a non-string is a corrupt save.
   if (
     document.newBlockFont !== undefined &&
-    !FONTS.includes(document.newBlockFont as Font)
+    typeof document.newBlockFont !== "string"
+  ) {
+    return null;
+  }
+  // @generated — Same shape of check as newBlockFont: absent is fine (every
+  // pre-size save), anything but a finite number is corrupt.
+  if (
+    document.newBlockFontSize !== undefined &&
+    (typeof document.newBlockFontSize !== "number" ||
+      !Number.isFinite(document.newBlockFontSize))
   ) {
     return null;
   }
@@ -131,7 +164,11 @@ export const parse = (raw: string): DocumentState | null => {
   const pages = normalize(document.pages);
   return {
     pageSize: document.pageSize as PageSize,
-    newBlockFont: (document.newBlockFont as Font) ?? Font.Souvenir,
+    newBlockFont: (document.newBlockFont as BlockFont) ?? Font.Souvenir,
+    newBlockFontSize:
+      document.newBlockFontSize === undefined
+        ? undefined
+        : clampFontSize(document.newBlockFontSize),
     pages,
     numberOfPages: pages.length,
   };

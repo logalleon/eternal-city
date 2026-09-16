@@ -1,4 +1,5 @@
-import { Font } from "./font";
+import { BlockColor } from "./color";
+import { BlockFont } from "./font";
 
 export enum ComponentType {
   Title = "Title",
@@ -54,8 +55,30 @@ export interface BaseComponent {
  */
 export interface TextComponent extends BaseComponent {
   text: string;
-  /** Stamped from `newBlockFont` at insert. Absent = render as Souvenir. */
-  font?: Font;
+  /**
+   * Stamped from `newBlockFont` at insert. Absent = render as Souvenir; a
+   * system-installed family is stored as its plain name.
+   */
+  font?: BlockFont;
+  /**
+   * @generated — px override of the leaf variant's size, stamped from
+   * `newBlockFontSize` at insert. Absent = the variant's size. Always clamped
+   * to [MIN_FONT_SIZE, MAX_FONT_SIZE] on its way in.
+   */
+  fontSize?: number;
+  /**
+   * @generated — Ink override, `#rrggbb`. Absent = the leaf's own color, so a
+   * zine title stays oxblood and a byline stays secondary until the author
+   * says otherwise. Sits beside `font` rather than on BaseComponent for the
+   * same reason: an Image has no text to ink.
+   */
+  color?: BlockColor;
+  /**
+   * @generated — Highlighter behind the text, `#rrggbb`. Absent = none, which
+   * is not the same as white: white is an opaque marker the author chose, and
+   * it covers whatever it sits on.
+   */
+  highlight?: BlockColor;
 }
 
 export interface Title extends TextComponent {
