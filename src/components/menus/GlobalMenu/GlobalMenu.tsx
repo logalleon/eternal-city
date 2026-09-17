@@ -16,25 +16,26 @@ import {
   PageViewMenu,
   ZoomMenu,
 } from "./components";
-import {
-  Mode,
-  PageView,
-  UserInterfaceContext,
-} from "../../../store/UserInterface";
+import { Mode, UserInterfaceContext } from "../../../store/UserInterface";
 import { APP_FONT } from "../../../theme";
 
+// @generated — Shared by both rows. Wrapping needs a row gap of its own and
+// a little vertical padding so a second line doesn't butt against the first.
+const ROW = { gap: 1.5, rowGap: 1, py: 0.75, flexWrap: "wrap" } as const;
+
 export const GlobalMenu = () => {
-  const { mode, pageView } = useContext(UserInterfaceContext);
+  const { mode } = useContext(UserInterfaceContext);
   const editing = mode === Mode.EditingMode;
-  // Zoom only has anything to do in spread view; a single page always fits.
-  const sideBySide = pageView === PageView.SideBySide;
 
   return (
-    <AppBar position="fixed" className="app-bar">
+    <AppBar position="sticky" className="app-bar">
       {/* Two rows, ribbon-style: the app itself on top, page layout beneath.
           Both live in this one AppBar so the print stylesheet can hide the
-          whole bar with a single `.app-bar` rule. */}
-      <Toolbar variant="dense" sx={{ gap: 1.5 }}>
+          whole bar with a single `.app-bar` rule. Sticky rather than fixed,
+          and rows that wrap: a narrow window folds each row onto more lines,
+          and the bar has to keep its place in flow so the pages clear it
+          whatever height it ends up at. */}
+      <Toolbar variant="dense" sx={ROW}>
         <Typography
           sx={{
             fontFamily: APP_FONT,
@@ -58,11 +59,11 @@ export const GlobalMenu = () => {
       {/* The layout row: how the pages are viewed on screen. */}
       <Toolbar
         variant="dense"
-        sx={{ gap: 1.5, borderTop: 1, borderColor: "divider" }}
+        sx={{ ...ROW, borderTop: 1, borderColor: "divider" }}
       >
         <ModeMenu />
         <PageViewMenu />
-        {sideBySide && <ZoomMenu />}
+        <ZoomMenu />
         <Box sx={{ flexGrow: 1 }} />
         {/* The editor's own look, apart from the page controls: it changes
             nothing about the zine. */}

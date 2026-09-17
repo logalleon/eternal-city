@@ -46,7 +46,7 @@ const isEditingToggle = (action: DocumentActions): boolean =>
 
 export const historyReducer = (
   state: DocumentWithHistory,
-  action: DocumentActions | HistoryActions,
+  action: DocumentActions | HistoryActions
 ): DocumentWithHistory => {
   switch (action.type) {
     case HistoryActionTypes.UNDO: {

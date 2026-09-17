@@ -50,3 +50,7 @@ export const toSpreads = (pages: Page[]): Page[][] =>
     else spreads[spreads.length - 1].push(page);
     return spreads;
   }, []);
+
+/** @generated — The other page of a slot's facing pair, in slot order. */
+export const facingPage = (pages: Page[], index: number): Page | undefined =>
+  pages[index % 2 === 0 ? index + 1 : index - 1];

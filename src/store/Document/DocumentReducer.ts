@@ -9,8 +9,17 @@ import {
   Page,
   PageComponent,
   PageSize,
+  StyleId,
+  StyleTypography,
+  TextStyle,
 } from "../../types";
 import { cssLengthToIn } from "../../utils";
+import {
+  clearComponentStyle,
+  createStyle,
+  setComponentStyle,
+  updateStyle,
+} from "./styleReducers";
 
 export type DocumentState = {
   numberOfPages: number;
@@ -26,6 +35,16 @@ export type DocumentState = {
   // @generated — Stamped alongside newBlockFont. Absent = let each leaf
   // variant pick its size, which is what every document before this field did.
   newBlockFontSize?: number;
+  // @generated — Faces pinned to the top of both font pick lists, in the order
+  // they were starred. Document state because a project's handful of faces is
+  // part of the project and should travel with its save. Absent on every
+  // pre-favorites save, which reads as none.
+  favoriteFonts?: BlockFont[];
+  // @generated — The project's named text styles, keyed by id. Document
+  // state because a style changes what prints and has to travel with the
+  // save. Absent on a pre-styles save, which reads as none. Styles are never
+  // deleted, only detached from blocks.
+  styles: Record<StyleId, TextStyle>;
   pages: Page[];
 };
 
@@ -35,12 +54,17 @@ export enum DocumentActionTypes {
   SET_PAGE_SIZE = "SET_PAGE_SIZE",
   SET_NEW_BLOCK_FONT = "SET_NEW_BLOCK_FONT",
   SET_NEW_BLOCK_FONT_SIZE = "SET_NEW_BLOCK_FONT_SIZE",
+  TOGGLE_FAVORITE_FONT = "TOGGLE_FAVORITE_FONT",
   LOAD_DOCUMENT = "LOAD_DOCUMENT",
   ADD_COMPONENT = "ADD_COMPONENT",
   UPDATE_COMPONENT = "UPDATE_COMPONENT",
   REMOVE_COMPONENT = "REMOVE_COMPONENT",
   MAKE_COMPONENT_ABSOLUTE = "MAKE_COMPONENT_ABSOLUTE",
   REORDER_ABSOLUTE_COMPONENTS = "REORDER_ABSOLUTE_COMPONENTS",
+  CREATE_STYLE = "CREATE_STYLE",
+  SET_COMPONENT_STYLE = "SET_COMPONENT_STYLE",
+  CLEAR_COMPONENT_STYLE = "CLEAR_COMPONENT_STYLE",
+  UPDATE_STYLE = "UPDATE_STYLE",
 }
 
 export type DocumentActions =
@@ -65,6 +89,11 @@ export type DocumentActions =
   | {
       type: DocumentActionTypes.SET_NEW_BLOCK_FONT_SIZE;
       payload: number | undefined;
+    }
+  // @generated — Stars an unstarred face, unstars a starred one.
+  | {
+      type: DocumentActionTypes.TOGGLE_FAVORITE_FONT;
+      payload: BlockFont;
     }
   // @generated — The whole document at once, from Open. The payload has
   // already passed parse() in documentStorage, so unlike the other actions
@@ -111,6 +140,27 @@ export type DocumentActions =
   | {
       type: DocumentActionTypes.REORDER_ABSOLUTE_COMPONENTS;
       payload: { pageId: string; orderedIds: string[] };
+    }
+  // @generated — Captures the block's current typography as a new named style
+  // and links the block to it: one action, so one undo step.
+  | {
+      type: DocumentActionTypes.CREATE_STYLE;
+      payload: { pageId: string; componentId: string; name: string };
+    }
+  // @generated — Links a block to an existing style.
+  | {
+      type: DocumentActionTypes.SET_COMPONENT_STYLE;
+      payload: { pageId: string; componentId: string; styleId: StyleId };
+    }
+  // @generated — Unlinks a block; it keeps the style's values as its own.
+  | {
+      type: DocumentActionTypes.CLEAR_COMPONENT_STYLE;
+      payload: { pageId: string; componentId: string };
+    }
+  // @generated — Redefines a style, and with it every block linked to it.
+  | {
+      type: DocumentActionTypes.UPDATE_STYLE;
+      payload: { styleId: StyleId; changes: Partial<StyleTypography> };
     };
 
 /** One folded sheet's worth of blank pages. */
@@ -130,12 +180,13 @@ export const initialDocumentState: DocumentState = {
   numberOfPages: PAGES_PER_SHEET,
   pageSize: PageSize.Letter,
   newBlockFont: Font.Souvenir,
+  styles: {},
   pages: renumber(blankSheet()),
 };
 
 export const DocumentReducer = (
   state: DocumentState,
-  action: DocumentActions,
+  action: DocumentActions
 ): DocumentState => {
   switch (action.type) {
     // New slots always land at the end, so the covers stay put at slots 1-2.
@@ -197,6 +248,15 @@ export const DocumentReducer = (
     case DocumentActionTypes.SET_NEW_BLOCK_FONT_SIZE: {
       return { ...state, newBlockFontSize: action.payload };
     }
+    // @generated — Append on star so the list keeps the order the author
+    // built it in; filter on unstar. Never touches newBlockFont or any block.
+    case DocumentActionTypes.TOGGLE_FAVORITE_FONT: {
+      const favorites = state.favoriteFonts ?? [];
+      const favoriteFonts = favorites.includes(action.payload)
+        ? favorites.filter((font) => font !== action.payload)
+        : [...favorites, action.payload];
+      return { ...state, favoriteFonts };
+    }
     case DocumentActionTypes.LOAD_DOCUMENT: {
       return action.payload;
     }
@@ -241,10 +301,10 @@ export const DocumentReducer = (
                 components: page.components.map((component) =>
                   component.id === componentId
                     ? ({ ...component, ...changes } as PageComponent)
-                    : component,
+                    : component
                 ),
               }
-            : page,
+            : page
         ),
       };
     }
@@ -264,10 +324,10 @@ export const DocumentReducer = (
             ? {
                 ...page,
                 components: page.components.filter(
-                  (component) => component.id !== componentId,
+                  (component) => component.id !== componentId
                 ),
               }
-            : page,
+            : page
         ),
       };
     }
@@ -284,10 +344,10 @@ export const DocumentReducer = (
                 components: page.components.map((component) =>
                   component.id === componentId
                     ? { ...component, editing: false, position }
-                    : component,
+                    : component
                 ),
               }
-            : page,
+            : page
         ),
       };
     }
@@ -301,16 +361,17 @@ export const DocumentReducer = (
         pages: state.pages.map((page) => {
           if (page.id !== pageId) return page;
           const flow = page.components.filter(
-            (component) => component.position === undefined,
+            (component) => component.position === undefined
           );
           const absolute = orderedIds
             .map((id) =>
               page.components.find(
-                (component) => component.id === id && component.position !== undefined,
-              ),
+                (component) =>
+                  component.id === id && component.position !== undefined
+              )
             )
-            .filter((component): component is PageComponent =>
-              component !== undefined,
+            .filter(
+              (component): component is PageComponent => component !== undefined
             );
           if (absolute.length !== page.components.length - flow.length) {
             return page;
@@ -323,6 +384,14 @@ export const DocumentReducer = (
         }),
       };
     }
+    case DocumentActionTypes.CREATE_STYLE:
+      return createStyle(state, action.payload);
+    case DocumentActionTypes.SET_COMPONENT_STYLE:
+      return setComponentStyle(state, action.payload);
+    case DocumentActionTypes.CLEAR_COMPONENT_STYLE:
+      return clearComponentStyle(state, action.payload);
+    case DocumentActionTypes.UPDATE_STYLE:
+      return updateStyle(state, action.payload);
     default:
       return state;
   }

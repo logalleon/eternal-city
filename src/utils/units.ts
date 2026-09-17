@@ -28,6 +28,12 @@ export const cssLengthToPx = (length: string): number => {
 export const spreadWidthPx = (pageSize: PageSize): number =>
   2 * cssLengthToPx(PAGE_SPECS[pageSize].width);
 
+/** @generated — One page's box in screen pixels, for fitting single view. */
+export const pageSizePx = (pageSize: PageSize): { w: number; h: number } => ({
+  w: cssLengthToPx(PAGE_SPECS[pageSize].width),
+  h: cssLengthToPx(PAGE_SPECS[pageSize].height),
+});
+
 /**
  * @generated
  * The screen-only `zoom` on .document-canvas. Pointer deltas arrive in

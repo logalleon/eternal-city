@@ -13,8 +13,9 @@ import {
 
 /**
  * The face and size each new text block is stamped with. The list is shared
- * with BlockFontMenu (see FontOptions): the bundled faces, then this machine's
- * installed families.
+ * with BlockFontMenu (see FontOptions): the project's starred favorites, the
+ * bundled faces, then this machine's installed families. Favorites are saved
+ * with the document.
  *
  * Icon-only: the toolbar is already at capacity, and "Permanent Marker" as
  * button text is half again the longest page-size label. The current choice

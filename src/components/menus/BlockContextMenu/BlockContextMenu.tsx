@@ -1,95 +1,92 @@
 import { FC, useContext, useState } from "react";
-import Divider from "@mui/material/Divider";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import {
-  ChevronRight,
+  AlignHorizontalCenter,
+  AlignVerticalCenter,
   DeleteOutline,
-  Edit,
-  FormatColorFill,
   OpenWith,
-  TextFields,
 } from "@mui/icons-material";
-import Box from "@mui/material/Box";
 import {
-  BlockColor,
   BlockFont,
-  FlowComponent,
+  ComponentType,
+  Divider as DividerType,
   Font,
-  fontLabel,
+  PageComponent,
+  StyleTypography,
+  Table,
+  TextBlock,
+  isAbsolute,
+  isTextBlock,
 } from "../../../types";
-import { INK } from "../../../theme";
+import { Axis } from "../../../utils";
 import {
   DocumentActionTypes,
+  DocumentContext,
   DocumentDispatchContext,
 } from "../../../store/Document";
-import { ColorOptions } from "../ColorOptions";
-import { FontOptions } from "../FontOptions";
-import { FontSizeInput } from "../FontSizeInput";
+import { typographyOf } from "../../blockStyle";
+import {
+  ColorSubmenu,
+  DividerColorSubmenu,
+  DividerRows,
+  DividerStyleSubmenu,
+  FontSubmenu,
+  StyleSubmenu,
+  TableColorSubmenu,
+  TableRows,
+  TextRows,
+} from "./components";
 
 export type MenuPosition = { top: number; left: number };
-
-/**
- * @generated — The block's current ink over its current marker, so the row
- * says what it's set to without spelling out two hex values. An unset value
- * shows the leaf's own default, which is the honest preview: that is what the
- * block is actually drawn in.
- */
-const ColorChip: FC<{ color?: BlockColor; highlight?: BlockColor }> = ({
-  color,
-  highlight,
-}) => (
-  <Box
-    sx={{
-      width: 22,
-      height: 16,
-      border: `1px solid ${INK}`,
-      backgroundColor: highlight ?? "transparent",
-      display: "grid",
-      placeItems: "center",
-      fontFamily: "serif",
-      fontSize: 12,
-      lineHeight: 1,
-      color: color ?? INK,
-    }}
-  >
-    A
-  </Box>
-);
 
 /**
  * @generated — The per-block tools, opened by right-click at the pointer.
  * Replaces the hover toolbar: a one-line block was too small to hover
  * reliably, and the pointer could not leave it to reach the buttons.
  *
- * Every field change reuses UPDATE_COMPONENT. Editing, making absolute and
- * deleting are the caller's — Editable owns the measured element and the
- * draft — so they arrive as callbacks and this file stays about the menu.
+ * Shared by flow blocks (Editable) and absolute objects (AbsoluteBlock). The
+ * rows follow the block — one row group per kind, in `components/` — then
+ * "Make absolute" only in the flow, centering only once absolute: placement
+ * is meaningless for a block the flow positions. Every field change reuses
+ * UPDATE_COMPONENT — except face, size and ink on a block linked to a style,
+ * which go to UPDATE_STYLE and so redefine the style for every block using
+ * it. That routing is explicit here (`updateTypography`) rather than hidden
+ * in the reducer. Editing, making absolute, centering and deleting are the
+ * caller's — it owns the measured element and the draft — so they arrive as
+ * callbacks and this file stays about the menu.
  */
 export const BlockContextMenu: FC<{
   pageId: string;
-  component: FlowComponent;
+  component: PageComponent;
   position: MenuPosition | null;
   onClose: () => void;
-  onEdit: () => void;
-  onMakeAbsolute: () => void;
   onRemove: () => void;
+  onEdit?: () => void;
+  onMakeAbsolute?: () => void;
+  onCenter?: (axis: Axis) => void;
 }> = ({
   pageId,
   component,
   position,
   onClose,
+  onRemove,
   onEdit,
   onMakeAbsolute,
-  onRemove,
+  onCenter,
 }) => {
+  const { styles } = useContext(DocumentContext);
   const dispatch = useContext(DocumentDispatchContext);
   const [fontAnchor, setFontAnchor] = useState<null | HTMLElement>(null);
   const [colorAnchor, setColorAnchor] = useState<null | HTMLElement>(null);
+  const [styleAnchor, setStyleAnchor] = useState<null | HTMLElement>(null);
+  const [textStyleAnchor, setTextStyleAnchor] = useState<null | HTMLElement>(
+    null,
+  );
 
-  const update = (changes: Partial<FlowComponent>) =>
+  const update = (changes: Partial<PageComponent>) =>
     dispatch({
       type: DocumentActionTypes.UPDATE_COMPONENT,
       payload: { pageId, componentId: component.id, changes },
@@ -98,11 +95,35 @@ export const BlockContextMenu: FC<{
   const closeAll = () => {
     setFontAnchor(null);
     setColorAnchor(null);
+    setStyleAnchor(null);
+    setTextStyleAnchor(null);
     onClose();
   };
 
+  const absolute = isAbsolute(component);
+  const text: TextBlock | null = isTextBlock(component) ? component : null;
+  const divider: DividerType | null =
+    component.componentType === ComponentType.Divider ? component : null;
+  const table: Table | null =
+    component.componentType === ComponentType.Table ? component : null;
+
+  const linkedStyle =
+    text?.styleId === undefined ? undefined : styles[text.styleId];
+  const typography: StyleTypography = text
+    ? typographyOf(text, styles)
+    : { font: table?.font, fontSize: table?.fontSize, color: table?.color };
+
+  // Face, size, ink and leading: the style's when the block is linked to one.
+  const updateTypography = (changes: Partial<StyleTypography>) =>
+    linkedStyle
+      ? dispatch({
+          type: DocumentActionTypes.UPDATE_STYLE,
+          payload: { styleId: linkedStyle.id, changes },
+        })
+      : update(changes);
+
   const selectFont = (font: BlockFont) => {
-    update({ font });
+    updateTypography({ font });
     closeAll();
   };
 
@@ -113,7 +134,8 @@ export const BlockContextMenu: FC<{
     closeAll();
   };
 
-  const current: BlockFont = component.font ?? Font.Souvenir;
+  const typographic = text ?? table;
+  const current: BlockFont = typography.font ?? Font.Souvenir;
 
   return (
     <>
@@ -123,51 +145,59 @@ export const BlockContextMenu: FC<{
         anchorReference="anchorPosition"
         anchorPosition={position ?? undefined}
       >
-        <MenuItem onClick={run(onEdit)}>
-          <ListItemIcon>
-            <Edit fontSize="small" />
-          </ListItemIcon>
-          <ListItemText>Edit text</ListItemText>
-        </MenuItem>
-        <MenuItem onClick={(e) => setFontAnchor(e.currentTarget)}>
-          <ListItemIcon>
-            <TextFields fontSize="small" />
-          </ListItemIcon>
-          <ListItemText secondary={fontLabel(current)}>Font</ListItemText>
-          <ChevronRight fontSize="small" sx={{ ml: 2 }} />
-        </MenuItem>
-        {/* A control, not a command: it must not close the menu, a
-            double-click in the number must not read as "edit this block",
-            and the arrow keys are the field's to step, not MenuList's to
-            move focus. */}
-        <MenuItem
-          disableRipple
-          onClick={(e) => e.stopPropagation()}
-          onDoubleClick={(e) => e.stopPropagation()}
-          onKeyDown={(e) => e.stopPropagation()}
-          sx={{ cursor: "default", "&:hover": { background: "transparent" } }}
-        >
-          <ListItemText sx={{ mr: 2 }}>Size</ListItemText>
-          <FontSizeInput
-            value={component.fontSize}
-            onCommit={(fontSize) => update({ fontSize })}
+        {text && (
+          <TextRows
+            text={text}
+            typography={typography}
+            styleName={linkedStyle?.name}
+            update={update}
+            updateTypography={updateTypography}
+            onEdit={onEdit && run(onEdit)}
+            onOpenStyle={setTextStyleAnchor}
+            onOpenFont={setFontAnchor}
+            onOpenColor={setColorAnchor}
           />
-        </MenuItem>
-        <MenuItem onClick={(e) => setColorAnchor(e.currentTarget)}>
-          <ListItemIcon>
-            <FormatColorFill fontSize="small" />
-          </ListItemIcon>
-          <ListItemText>Color</ListItemText>
-          <ColorChip color={component.color} highlight={component.highlight} />
-          <ChevronRight fontSize="small" sx={{ ml: 1 }} />
-        </MenuItem>
-        <Divider />
-        <MenuItem onClick={run(onMakeAbsolute)}>
-          <ListItemIcon>
-            <OpenWith fontSize="small" />
-          </ListItemIcon>
-          <ListItemText>Make absolute</ListItemText>
-        </MenuItem>
+        )}
+        {divider && (
+          <DividerRows
+            divider={divider}
+            update={update}
+            onOpenColor={setColorAnchor}
+            onOpenStyle={setStyleAnchor}
+          />
+        )}
+        {table && (
+          <TableRows
+            table={table}
+            update={update}
+            onOpenFont={setFontAnchor}
+            onOpenColor={setColorAnchor}
+          />
+        )}
+        {!absolute && onMakeAbsolute && (
+          <MenuItem onClick={run(onMakeAbsolute)}>
+            <ListItemIcon>
+              <OpenWith fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>Make absolute</ListItemText>
+          </MenuItem>
+        )}
+        {absolute && onCenter && (
+          <MenuItem onClick={run(() => onCenter(Axis.Horizontal))}>
+            <ListItemIcon>
+              <AlignHorizontalCenter fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>Center horizontally</ListItemText>
+          </MenuItem>
+        )}
+        {absolute && onCenter && (
+          <MenuItem onClick={run(() => onCenter(Axis.Vertical))}>
+            <ListItemIcon>
+              <AlignVerticalCenter fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>Center vertically</ListItemText>
+          </MenuItem>
+        )}
         <MenuItem onClick={run(onRemove)}>
           <ListItemIcon>
             <DeleteOutline fontSize="small" />
@@ -175,42 +205,63 @@ export const BlockContextMenu: FC<{
           <ListItemText>Delete</ListItemText>
         </MenuItem>
       </Menu>
-      {/* MUI has no nested menu; a second Menu anchored to the Font row
-          reads as one. Closing it alone (click-away) leaves the parent up. */}
-      <Menu
-        anchorEl={fontAnchor}
-        open={Boolean(fontAnchor)}
-        onClose={() => setFontAnchor(null)}
-        anchorOrigin={{ vertical: "top", horizontal: "right" }}
-        transformOrigin={{ vertical: "top", horizontal: "left" }}
-        slotProps={{ paper: { sx: { maxHeight: 360 } } }}
-      >
-        <FontOptions current={current} onSelect={selectFont} />
-      </Menu>
-      {/* Same nested-menu trick as Font. Both rows live in one popover: ink
-          and highlighter are chosen against each other — yellow marker under
-          white ink is unreadable, and you want to see that as you pick. */}
-      <Menu
-        anchorEl={colorAnchor}
-        open={Boolean(colorAnchor)}
-        onClose={() => setColorAnchor(null)}
-        anchorOrigin={{ vertical: "top", horizontal: "right" }}
-        transformOrigin={{ vertical: "top", horizontal: "left" }}
-      >
-        <ColorOptions
-          label="Text"
-          clearLabel="Default"
-          value={component.color}
-          onSelect={(color) => update({ color })}
+      {typographic && (
+        <FontSubmenu
+          anchor={fontAnchor}
+          current={current}
+          onSelect={selectFont}
+          onClose={() => setFontAnchor(null)}
         />
-        <Divider />
-        <ColorOptions
-          label="Highlight"
-          clearLabel="None"
-          value={component.highlight}
-          onSelect={(highlight) => update({ highlight })}
+      )}
+      {text && (
+        <StyleSubmenu
+          anchor={textStyleAnchor}
+          pageId={pageId}
+          component={text}
+          onClose={() => setTextStyleAnchor(null)}
         />
-      </Menu>
+      )}
+      {text && (
+        <ColorSubmenu
+          anchor={colorAnchor}
+          component={{ ...text, color: typography.color }}
+          // Ink is typography and may redefine a style; the highlighter is
+          // the block's own either way.
+          onChange={(changes) =>
+            "color" in changes
+              ? updateTypography({ color: changes.color })
+              : update(changes)
+          }
+          onClose={() => setColorAnchor(null)}
+        />
+      )}
+      {divider && (
+        <DividerColorSubmenu
+          anchor={colorAnchor}
+          value={divider.color}
+          onChange={(color) => update({ color })}
+          onClose={() => setColorAnchor(null)}
+        />
+      )}
+      {divider && (
+        <DividerStyleSubmenu
+          anchor={styleAnchor}
+          component={divider}
+          onSelect={(style) => {
+            update({ style });
+            setStyleAnchor(null);
+          }}
+          onClose={() => setStyleAnchor(null)}
+        />
+      )}
+      {table && (
+        <TableColorSubmenu
+          anchor={colorAnchor}
+          table={table}
+          onChange={update}
+          onClose={() => setColorAnchor(null)}
+        />
+      )}
     </>
   );
 };

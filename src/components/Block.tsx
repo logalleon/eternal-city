@@ -8,6 +8,6 @@ export const Block: FC<{ pageId: string; component: FlowComponent }> = ({
   component,
 }) => (
   <Editable pageId={pageId} component={component}>
-    {renderLeaf(component)}
+    {renderLeaf(component, pageId)}
   </Editable>
 );

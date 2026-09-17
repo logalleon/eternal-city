@@ -1,7 +1,7 @@
 /**
  * The print pipeline. Everything here is consumed by the hidden PrintDocument
- * (every page solo, stacked, unscaled) through Electron's printToPDF or a
- * browser tab's Save as PDF; none of it affects the screen.
+ * (an imposed booklet, or every page solo at trim size) through Electron's
+ * printToPDF or a browser tab's Save as PDF; none of it affects the screen.
  *
  * Off-screen rather than display:none on the print root: a laid-out subtree
  * keeps its web fonts warm and its images decoded, so export output is never
@@ -11,6 +11,24 @@
   position: absolute;
   top: 0;
   left: -10000px;
+}
+
+// A sheet face for the booklet: two pages butted at the fold on landscape
+// paper, exactly --spread-width by --page-height. Each half clips to its own
+// page box — the paper is the trim, so nothing is lost — which keeps an
+// object's overhang off the *sheet* neighbor. Its reading neighbor draws the
+// overhang itself, through its cross-fold layer, on whatever face it lands.
+.print-face {
+  display: flex;
+  flex-direction: row;
+  width: var(--spread-width);
+  height: var(--page-height);
+
+  &__half {
+    width: var(--page-width);
+    height: var(--page-height);
+    overflow: hidden;
+  }
 }
 
 @media print {
@@ -45,7 +63,8 @@
   // all, but output must not depend on that.
   .page-guides,
   .spread-guides,
-  .page-footer {
+  .page-footer,
+  .page-rail {
     display: none;
   }
 

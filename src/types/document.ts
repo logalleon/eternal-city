@@ -1,11 +1,17 @@
+import { TextAlign } from "./align";
 import { BlockColor } from "./color";
+import { DividerStyle } from "./divider";
 import { BlockFont } from "./font";
+import { StyleId } from "./style";
+import { TableCells } from "./table";
 
 export enum ComponentType {
   Title = "Title",
   Text = "Text",
   Byline = "Byline",
   Image = "Image",
+  Divider = "Divider",
+  Table = "Table",
 }
 
 export enum TitleType {
@@ -79,6 +85,20 @@ export interface TextComponent extends BaseComponent {
    * it covers whatever it sits on.
    */
   highlight?: BlockColor;
+  /** @generated — Absent = left. Meaningless on an Image, like `font`. */
+  align?: TextAlign;
+  /**
+   * @generated — Unitless multiple of the font size. Absent = the leaf
+   * variant's leading. Clamped to [MIN_LINE_HEIGHT, MAX_LINE_HEIGHT].
+   */
+  lineHeight?: number;
+  /**
+   * @generated — Present = linked to a project style: the style's `font`,
+   * `fontSize`, `color` and `lineHeight` win at render and the block's own copies above are
+   * inert. They are re-stamped from the style on detach, so unlinking never
+   * changes what prints. Not applicable to Table or Divider.
+   */
+  styleId?: StyleId;
 }
 
 export interface Title extends TextComponent {
@@ -120,10 +140,69 @@ export interface Image extends BaseComponent {
   scale?: number;
 }
 
-export type PageComponent = Title | Text | Byline | Image;
+/**
+ * @generated
+ * A horizontal rule. Flow-only in practice: it has no intrinsic width, so out
+ * of the flow it would collapse to nothing — the context menu never offers to
+ * make one absolute. Not a TextComponent: nothing to type, font or align.
+ */
+export interface Divider extends BaseComponent {
+  componentType: ComponentType.Divider;
+  /** px above and below the rule. Absent = DEFAULT_DIVIDER_PADDING. */
+  padding?: number;
+  /** px. Absent = DEFAULT_DIVIDER_THICKNESS. */
+  thickness?: number;
+  /** `#rrggbb`. Absent = the page's ink. */
+  color?: BlockColor;
+  /** A CSS border-style. Absent = solid. */
+  style?: DividerStyle;
+}
+
+/**
+ * @generated
+ * A grid of plain-text cells, edited one cell at a time in place. Flow-only
+ * like Divider: the context menu never offers to make one absolute. Not a
+ * TextComponent — there is no single `text`, and no highlight or align yet —
+ * but `font`, `fontSize` and `color` share its names on purpose, so the
+ * load-time repairs keyed on those names cover a table for free.
+ */
+export interface Table extends BaseComponent {
+  componentType: ComponentType.Table;
+  /** Rectangular, at least 1×1. Rows and columns are derived from it. */
+  cells: TableCells;
+  /** Stamped from `newBlockFont` at insert. Absent = Souvenir. */
+  font?: BlockFont;
+  /** px. Absent = DEFAULT_TABLE_FONT_SIZE. Clamped like TextComponent's. */
+  fontSize?: number;
+  /** Cell ink, `#rrggbb`. Absent = the page's ink. */
+  color?: BlockColor;
+  /** `#rrggbb`. Absent = the page's ink. */
+  borderColor?: BlockColor;
+  /** px on every side of every cell. Absent = DEFAULT_TABLE_CELL_PADDING. */
+  cellPadding?: number;
+}
+
+export type PageComponent = Title | Text | Byline | Image | Divider | Table;
 
 /** @generated — Components that can still appear in the page flow. */
 export type FlowComponent = Exclude<PageComponent, Image>;
+
+/** @generated — Blocks with author-typed copy: the ones the inline field edits. */
+export type TextBlock = Title | Text | Byline;
+
+// @generated — A table rather than an exclusion list, so adding a block type
+// is a compile error here instead of a silent "yes, treat it as text".
+const TEXT_BLOCK: Record<ComponentType, boolean> = {
+  [ComponentType.Title]: true,
+  [ComponentType.Text]: true,
+  [ComponentType.Byline]: true,
+  [ComponentType.Image]: false,
+  [ComponentType.Divider]: false,
+  [ComponentType.Table]: false,
+};
+
+export const isTextBlock = (component: PageComponent): component is TextBlock =>
+  TEXT_BLOCK[component.componentType];
 
 /** @generated — Out of the page flow, positioned by `position` instead. */
 export const isAbsolute = (component: PageComponent): boolean =>
@@ -134,6 +213,8 @@ const TYPE_LABEL: Record<ComponentType, string> = {
   [ComponentType.Text]: "Text",
   [ComponentType.Byline]: "Byline",
   [ComponentType.Image]: "Image",
+  [ComponentType.Divider]: "Divider",
+  [ComponentType.Table]: "Table",
 };
 
 const snippet = (text: string): string =>
@@ -143,6 +224,13 @@ const snippet = (text: string): string =>
 export const componentLabel = (component: PageComponent): string => {
   if (component.componentType === ComponentType.Image) {
     return `Image · ${snippet(component.alt)}`;
+  }
+  if (component.componentType === ComponentType.Divider) {
+    return TYPE_LABEL[component.componentType];
+  }
+  if (component.componentType === ComponentType.Table) {
+    const { cells } = component;
+    return `Table · ${cells.length}×${cells[0].length}`;
   }
   return `${TYPE_LABEL[component.componentType]} · ${snippet(component.text)}`;
 };

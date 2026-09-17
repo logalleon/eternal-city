@@ -105,3 +105,20 @@ export const MAX_FONT_SIZE = 64;
 
 export const clampFontSize = (value: number): number =>
   Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(value)));
+
+/**
+ * @generated — Line height is a unitless multiple of the font size, so it
+ * scales with a size change instead of fighting it. Fractional on purpose
+ * (1.15, 1.4 are the leaf defaults) and kept to two decimals so a save can't
+ * carry float noise. Absent = the leaf variant's own leading.
+ */
+export const MIN_LINE_HEIGHT = 0.5;
+export const MAX_LINE_HEIGHT = 4;
+/** The spinner's increment; typed values keep two decimals. */
+export const LINE_HEIGHT_STEP = 0.05;
+
+export const clampLineHeight = (value: number): number =>
+  Math.min(
+    MAX_LINE_HEIGHT,
+    Math.max(MIN_LINE_HEIGHT, Math.round(value * 100) / 100)
+  );

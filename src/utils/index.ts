@@ -1,2 +1,5 @@
+export * from "./centering";
 export * from "./crossFold";
+export * from "./imposition";
+export * from "./table";
 export * from "./units";

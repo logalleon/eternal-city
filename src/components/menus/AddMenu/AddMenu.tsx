@@ -3,7 +3,13 @@ import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import Menu from "@mui/material/Menu";
 import { Add } from "@mui/icons-material";
-import { AddTitle, AddText, AddImage } from "./components";
+import {
+  AddTitle,
+  AddText,
+  AddImage,
+  AddDivider,
+  AddTable,
+} from "./components";
 
 /**
  * An inline insertion point. Rendered above the first block and after every
@@ -41,6 +47,16 @@ export const AddMenu: FC<{ pageId: string; afterComponentId?: string }> = ({
           onAdded={close}
         />
         <AddText
+          pageId={pageId}
+          afterComponentId={afterComponentId}
+          onAdded={close}
+        />
+        <AddDivider
+          pageId={pageId}
+          afterComponentId={afterComponentId}
+          onAdded={close}
+        />
+        <AddTable
           pageId={pageId}
           afterComponentId={afterComponentId}
           onAdded={close}

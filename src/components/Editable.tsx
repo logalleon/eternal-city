@@ -1,15 +1,14 @@
 import { FC, ReactNode, useContext, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent } from "react";
 import Box from "@mui/material/Box";
-import TextField from "@mui/material/TextField";
 import {
   DocumentActionTypes,
   DocumentDispatchContext,
 } from "../store/Document";
 import { Mode, UserInterfaceContext } from "../store/UserInterface";
-import { FlowComponent } from "../types";
+import { FlowComponent, isTextBlock } from "../types";
 import { pxToInches } from "../utils";
-import { leafSx, leafStyle } from "./blockStyle";
+import { InlineTextField } from "./InlineTextField";
 import { BlockContextMenu, MenuPosition } from "./menus/BlockContextMenu";
 
 /**
@@ -31,7 +30,6 @@ export const Editable: FC<{
   const { mode } = useContext(UserInterfaceContext);
   const dispatch = useContext(DocumentDispatchContext);
   const ref = useRef<HTMLDivElement>(null);
-  const [draft, setDraft] = useState(component.text);
   // Where the context menu was summoned; null = closed. Doubles as the
   // "this is the block you're about to edit" flag for the outline below.
   const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
@@ -48,13 +46,13 @@ export const Editable: FC<{
       payload: { pageId, componentId: component.id, changes: { editing } },
     });
 
-  const save = () =>
+  const save = (text: string) =>
     dispatch({
       type: DocumentActionTypes.UPDATE_COMPONENT,
       payload: {
         pageId,
         componentId: component.id,
-        changes: { text: draft, editing: false },
+        changes: { text, editing: false },
       },
     });
 
@@ -90,51 +88,12 @@ export const Editable: FC<{
     });
   };
 
-  if (editable && component.editing) {
-    const style = leafStyle(component);
+  if (editable && component.editing && isTextBlock(component)) {
     return (
-      <TextField
-        fullWidth
-        multiline
-        autoFocus
-        variant="standard"
-        value={draft}
-        onFocus={(e) => e.target.select()}
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={save}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            save();
-          }
-          if (e.key === "Escape") setEditing(false);
-        }}
-        /**
-         * Edit the block as it will print: the leaf's whole typography, not
-         * just its face. Size and leading used to fall through to body1, which
-         * read better but re-wrapped the copy — a heading edited at body size
-         * is three lines where the printed one is two, so the author was
-         * laying out against a page that doesn't exist. The field and the leaf
-         * now take their numbers from the same table (blockStyle).
-         *
-         * The override goes on the InputBase root, where the family is
-         * declared; the input is `font: inherit` and follows. MUI's own
-         * padding is zeroed on both, because a standard field's 4px/5px is
-         * height the rendered block doesn't have. The underline is absolutely
-         * positioned, so it costs nothing and stays.
-         *
-         * The highlighter is still left off: a marker behind a field's
-         * underline reads as a filled input, and it changes no geometry.
-         */
-        sx={(theme) => ({
-          mb: style.mb,
-          "& .MuiInputBase-root": {
-            ...theme.typography[style.variant],
-            ...leafSx(style, component),
-            padding: 0,
-          },
-          "& .MuiInputBase-input": { padding: 0 },
-        })}
+      <InlineTextField
+        component={component}
+        onSave={save}
+        onCancel={() => setEditing(false)}
       />
     );
   }
@@ -166,8 +125,10 @@ export const Editable: FC<{
           component={component}
           position={menuPosition}
           onClose={() => setMenuPosition(null)}
-          onEdit={() => setEditing(true)}
-          onMakeAbsolute={makeAbsolute}
+          onEdit={isTextBlock(component) ? () => setEditing(true) : undefined}
+          // A divider or table has no intrinsic width, so out of the flow it
+          // would collapse to nothing.
+          onMakeAbsolute={isTextBlock(component) ? makeAbsolute : undefined}
           onRemove={remove}
         />
       )}

@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
-import { VerticalSplit, ViewColumn } from "@mui/icons-material";
+import { CropPortrait, VerticalSplit, ViewColumn } from "@mui/icons-material";
 import {
   Columns,
   UserInterfaceActionTypes,
@@ -20,7 +20,15 @@ export const ColumnsMenu = () => {
   };
 
   return (
-    <ToggleButtonGroup size="small" exclusive value={columns} onChange={onChange}>
+    <ToggleButtonGroup
+      size="small"
+      exclusive
+      value={columns}
+      onChange={onChange}
+    >
+      <ToggleButton value={Columns.One}>
+        One <CropPortrait sx={{ ml: 0.5 }} fontSize="small" />
+      </ToggleButton>
       <ToggleButton value={Columns.Two}>
         Two <VerticalSplit sx={{ ml: 0.5 }} fontSize="small" />
       </ToggleButton>

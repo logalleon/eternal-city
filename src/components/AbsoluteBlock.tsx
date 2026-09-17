@@ -7,9 +7,11 @@ import {
   GesturePreview,
   PageComponent,
   PAGE_SPECS,
+  isTextBlock,
   withPreview,
 } from "../types";
 import { renderLeaf } from "./renderLeaf";
+import { InlineTextField } from "./InlineTextField";
 import {
   DocumentActionTypes,
   DocumentContext,
@@ -22,6 +24,8 @@ import {
   UserInterfaceState,
 } from "../store/UserInterface";
 import { cssLengthToIn, pxToInches } from "../utils";
+import { BlockContextMenu } from "./menus/BlockContextMenu";
+import { useAbsoluteMenu } from "./useAbsoluteMenu";
 
 /**
  * @generated
@@ -29,8 +33,10 @@ import { cssLengthToIn, pxToInches } from "../utils";
  * from the page's top-left trim corner) and is inert — pointer-events none —
  * unless it is the UI store's selected component, which only the object
  * viewer can make it. Selected, it can be dragged and — if it is an image —
- * resized, and nothing else: there is no action that moves a component between
- * pages, and make-absolute already closed the text editor for good.
+ * resized, and right-clicked for its tools (BlockContextMenu: centering, and
+ * for text its typography and "Edit text", which swaps the leaf for the same
+ * inline field the flow uses). There is no action that moves a component
+ * between pages.
  *
  * The in-flight gesture lives on `Spread`, not here, because a cross-fold
  * object is drawn twice and the facing page's half has to move in step. Still
@@ -48,7 +54,8 @@ export const AbsoluteBlock: FC<{
     useContext<UserInterfaceState>(UserInterfaceContext);
   const { pageSize } = useContext<DocumentState>(DocumentContext);
   const dispatch = useContext(DocumentDispatchContext);
-  const selected = mode === Mode.EditingMode && selectedComponentId === component.id;
+  const selected =
+    mode === Mode.EditingMode && selectedComponentId === component.id;
   /**
    * A locked object stays selectable — you have to select it to unlock it —
    * but it does not move or resize. Lock started as delete protection only,
@@ -58,7 +65,11 @@ export const AbsoluteBlock: FC<{
    * affordance and not the enforcement.
    */
   const locked = component.locked === true;
-  const movable = selected && !locked;
+  const isImage = component.componentType === ComponentType.Image;
+  // @generated — The field owns the pointer while open: the drag handlers'
+  // preventDefault would otherwise stop the press from placing the caret.
+  const editing = selected && isTextBlock(component) && component.editing;
+  const movable = selected && !locked && !editing;
 
   // This block's own in-flight gesture, if the active one is its. Everything
   // renders from `live` so the committed and previewed paths can't diverge.
@@ -76,7 +87,6 @@ export const AbsoluteBlock: FC<{
   } | null>(null);
 
   const position = live.position ?? { x: 0, y: 0 };
-  const isImage = live.componentType === ComponentType.Image;
 
   const resizeOrigin = useRef<{
     leftX: number;
@@ -90,6 +100,37 @@ export const AbsoluteBlock: FC<{
   const pageW = cssLengthToIn(PAGE_SPECS[pageSize].width);
   const pageH = cssLengthToIn(PAGE_SPECS[pageSize].height);
 
+  const menu = useAbsoluteMenu({ pageId, component, pageSize, blockRef });
+
+  /**
+   * @generated
+   * The box shrink-wraps its leaf, so a textarea dropped in would open at
+   * its default twenty columns and re-wrap the copy. Freeze the box at the
+   * leaf's width for the field's lifetime so it edits on the same lines.
+   */
+  const editWidth = useRef<number | null>(null);
+
+  const setEditing = (editing: boolean) => {
+    const rect = blockRef.current?.getBoundingClientRect();
+    editWidth.current = editing && rect ? pxToInches(rect.width) : null;
+    dispatch({
+      type: DocumentActionTypes.UPDATE_COMPONENT,
+      payload: { pageId, componentId: component.id, changes: { editing } },
+    });
+  };
+
+  const saveText = (text: string) => {
+    editWidth.current = null;
+    dispatch({
+      type: DocumentActionTypes.UPDATE_COMPONENT,
+      payload: {
+        pageId,
+        componentId: component.id,
+        changes: { text, editing: false },
+      },
+    });
+  };
+
   /**
    * @generated
    * Off-page is allowed — overspill past trim is exactly what the cutting
@@ -98,12 +139,19 @@ export const AbsoluteBlock: FC<{
    * so it remains visible, grabbable, and never fully lands on a neighbor.
    */
   const MIN_ON_PAGE = 0.25;
-  const clamp = (p: AbsolutePosition, w: number, h: number): AbsolutePosition => ({
+  const clamp = (
+    p: AbsolutePosition,
+    w: number,
+    h: number
+  ): AbsolutePosition => ({
     x: Math.min(Math.max(MIN_ON_PAGE - w, p.x), pageW - MIN_ON_PAGE),
     y: Math.min(Math.max(MIN_ON_PAGE - h, p.y), pageH - MIN_ON_PAGE),
   });
 
   const onPointerDown = (e: ReactPointerEvent<HTMLElement>) => {
+    // Primary button only: a right-click is the menu's, and capturing it
+    // would turn the reach for a menu row into a drag.
+    if (e.button !== 0) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const rect = blockRef.current?.getBoundingClientRect();
@@ -129,7 +177,7 @@ export const AbsoluteBlock: FC<{
           y: origin.y + pxToInches(e.clientY - origin.startY),
         },
         origin.w,
-        origin.h,
+        origin.h
       ),
     });
   };
@@ -184,7 +232,7 @@ export const AbsoluteBlock: FC<{
     const maxW = origin.w0 * (MAX_SCALE / origin.s0);
     const w = Math.min(
       Math.max(pxToInches(e.clientX - origin.leftX), minW),
-      maxW,
+      maxW
     );
     onPreview({
       componentId: component.id,
@@ -193,7 +241,7 @@ export const AbsoluteBlock: FC<{
       position,
       scale: Math.min(
         MAX_SCALE,
-        Math.max(MIN_SCALE, origin.s0 * (w / origin.w0)),
+        Math.max(MIN_SCALE, origin.s0 * (w / origin.w0))
       ),
     });
   };
@@ -215,41 +263,72 @@ export const AbsoluteBlock: FC<{
   };
 
   return (
-    <Box
-      ref={blockRef}
-      className={`absolute-block${selected ? " is-selected" : ""}${
-        locked ? " is-locked" : ""
-      }`}
-      style={
-        {
-          left: `${position.x}in`,
-          top: `${position.y}in`,
-          // No width cap: an image may overspill trim in either direction,
-          // and the print crop takes the excess off.
-          // Locked keeps the object inert, exactly like an unselected one:
-          // taking the pointer only to ignore it would swallow clicks meant
-          // for whatever sits beneath.
-          pointerEvents: movable ? "auto" : "none",
-          // Stacks within .page-absolute (layer 2 of the reserved scale),
-          // never against the guides or cross-fold layers.
-          zIndex,
-        } as CSSProperties
-      }
-      onPointerDown={movable ? onPointerDown : undefined}
-      onPointerMove={movable ? onPointerMove : undefined}
-      onPointerUp={movable ? onPointerUp : undefined}
-    >
-      {/* `live` already carries the in-flight placement, so the leaf renders
+    <>
+      <Box
+        ref={blockRef}
+        className={`absolute-block${selected ? " is-selected" : ""}${
+          locked ? " is-locked" : ""
+        }`}
+        style={
+          {
+            left: `${position.x}in`,
+            top: `${position.y}in`,
+            ...(editing && editWidth.current !== null
+              ? { width: `${editWidth.current}in` }
+              : {}),
+            // No width cap: an image may overspill trim in either direction,
+            // and the print crop takes the excess off.
+            // Locked keeps the object inert, exactly like an unselected one:
+            // taking the pointer only to ignore it would swallow clicks meant
+            // for whatever sits beneath.
+            pointerEvents: movable || editing ? "auto" : "none",
+            // Stacks within .page-absolute (layer 2 of the reserved scale),
+            // never against the guides or cross-fold layers.
+            zIndex,
+          } as CSSProperties
+        }
+        onPointerDown={movable ? onPointerDown : undefined}
+        onPointerMove={movable ? onPointerMove : undefined}
+        onPointerUp={movable ? onPointerUp : undefined}
+        onContextMenu={movable ? menu.open : undefined}
+        // Same second route as Editable, for the trackpad crowd. A double-click
+        // is two motionless presses, so the drag path commits nothing.
+        onDoubleClick={movable ? menu.open : undefined}
+      >
+        {/* `live` already carries the in-flight placement, so the leaf renders
           the gesture without anything being dispatched per move. */}
-      {renderLeaf(live)}
-      {movable && isImage && (
-        <span
-          className="absolute-block__handle"
-          onPointerDown={onResizeDown}
-          onPointerMove={onResizeMove}
-          onPointerUp={onResizeUp}
+        {editing && isTextBlock(live) ? (
+          <InlineTextField
+            component={live}
+            keepMargin={false}
+            onSave={saveText}
+            onCancel={() => setEditing(false)}
+          />
+        ) : (
+          renderLeaf(live)
+        )}
+        {movable && isImage && (
+          <span
+            className="absolute-block__handle"
+            onPointerDown={onResizeDown}
+            onPointerMove={onResizeMove}
+            onPointerUp={onResizeUp}
+          />
+        )}
+      </Box>
+      {/* Beside the Box, not inside it: React events bubble through portals,
+          so a press on a menu row would otherwise reach the drag handlers. */}
+      {movable && (
+        <BlockContextMenu
+          pageId={pageId}
+          component={component}
+          position={menu.menuPosition}
+          onClose={menu.close}
+          onEdit={isTextBlock(component) ? () => setEditing(true) : undefined}
+          onCenter={menu.center}
+          onRemove={menu.remove}
         />
       )}
-    </Box>
+    </>
   );
 };

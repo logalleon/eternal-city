@@ -1,7 +1,7 @@
 .app-body {
-  // Clears the two-row fixed bar: 40px per dense Toolbar plus the one-row
-  // breathing room the original 48px carried.
-  padding-top: 88px;
+  // The bar is sticky and in flow, so it clears itself at any height; this is
+  // only breathing room beneath it.
+  padding-top: 8px;
 }
 
 // Geometry comes from --page-* custom properties set inline by Spread.tsx, in
@@ -15,6 +15,11 @@
   // Fill each column to the bottom of the page before flowing into the next,
   // rather than balancing content evenly across columns.
   column-fill: auto;
+  // Set explicitly so overflow behaves the same as the other counts: past
+  // the page bottom, content spills into an overflow column, not downward.
+  &.columns-One {
+    columns: 1;
+  }
   &.columns-Two {
     columns: 2;
     column-gap: 32px;
@@ -70,10 +75,24 @@
 // A page and its label. Spacing between page units belongs to .spread, which
 // owns the layout for both views.
 .page-unit {
+  // Positioned only so the rail can hang off its left edge.
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
+}
+
+// @generated — The object viewer beside a single page, level with the top of
+// the art. Absolutely positioned so the page stays centred on the desk
+// whatever the rail's width; the width is capped so a long chip label
+// ellipsises rather than pushing the rail off the left of the viewport.
+.page-rail {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 16px);
+  width: max-content;
+  max-width: 220px;
 }
 
 .page-footer {
@@ -110,6 +129,106 @@
     border: 1px solid var(--hairline);
     padding: 0 4px;
     white-space: nowrap;
+  }
+}
+
+// @generated — The Divider leaf (see DividerBlock). Flow content, but
+// positioned with a z-index, which needs explaining against the reserved
+// scale in _spread.scss: the insert zones on either side of a block each
+// reach 8px into it, so with the default 8px padding only the 1px line
+// itself was left to right-click. z-index 1 lets the band take the pointer
+// inside its own box. It is still under every reserved layer — the cross-fold
+// half at 1 is a later sibling, so DOM order keeps it on top — and the zones
+// keep their outer 8px.
+//
+// The pseudo-element guarantees at least 6px of hit area above and below the
+// line however small the padding, without changing layout: it grows only by
+// what the padding falls short. Invisible, so it never prints anything.
+.divider {
+  position: relative;
+  z-index: 1;
+  padding: var(--divider-padding) 0;
+  break-inside: avoid;
+
+  hr {
+    margin: 0;
+    // Top width, style and color are inline — they are the author's numbers.
+    border: 0;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(-1 * max(0px, 6px - var(--divider-padding)));
+    bottom: calc(-1 * max(0px, 6px - var(--divider-padding)));
+  }
+}
+
+// @generated — The Table leaf (see TableBlock). Typography and borders come
+// in as custom properties set inline by the leaf, like --divider-padding.
+// Positioned with z-index 1 for the divider's reason: the insert zones reach
+// 8px into the first and last rows, and this lets the cells take the pointer
+// inside their own box while staying under every reserved layer.
+.table {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  table-layout: fixed; // Equal columns; there are no per-column widths.
+  margin-bottom: 8px; // TEXT_STYLE.mb, by hand like the tokens.
+  break-inside: avoid;
+  font-family: var(--table-font);
+  font-size: var(--table-font-size);
+  line-height: 1.4; // TEXT_STYLE.lineHeight.
+  color: var(--table-color);
+
+  td {
+    border: 1px solid var(--table-border); // Collapse comes from _reset.
+    padding: var(--table-padding);
+    vertical-align: top;
+    overflow-wrap: break-word;
+  }
+
+  // A 1×1 grid: the rendered text alone, or — while editing — an invisible
+  // mirror of the draft under a transparent textarea. The mirror drives the
+  // height, so the cell edits on exactly the lines it prints on.
+  &__cell {
+    display: grid;
+    min-height: 1.4em; // An empty cell still holds one line.
+    white-space: pre-wrap;
+  }
+
+  &__mirror,
+  &__editor {
+    grid-area: 1 / 1 / 2 / 2;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+
+  &__mirror {
+    visibility: hidden;
+  }
+
+  &__editor {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    outline: none;
+    resize: none;
+    overflow: hidden;
+    font: inherit; // Family, size and leading from the td.
+    color: inherit;
+    user-select: text; // Editable sets none above us in edit mode.
+  }
+
+  // Edit-mode chrome only — never present in view or print. Divided by the
+  // zoom like Editable's outline: it's chrome, not art.
+  td.is-editing {
+    outline: calc(1px / var(--view-scale, 1)) dotted var(--accent);
+    outline-offset: -1px;
   }
 }
 
@@ -264,6 +383,19 @@
 
     &.is-dragging {
       opacity: 0.4;
+    }
+  }
+
+  // One chip per line, top-first, so the stack reads down the rail.
+  &--stacked {
+    flex-direction: column;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    margin-right: 0;
+
+    // The chip, not the row, is what ellipsises a long label.
+    .MuiChip-root {
+      max-width: 100%;
     }
   }
 }

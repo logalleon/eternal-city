@@ -52,7 +52,7 @@ export const Page: FC<{
   const editing = mode === Mode.EditingMode;
   // Absolute objects stay in `components` but leave the flow — they render
   // into their own layer and lose their insert zones. Images are always
-  // absolute, so only text blocks ever reach the flow.
+  // absolute, so only text blocks and dividers ever reach the flow.
   const flow = components.filter(
     (component): component is FlowComponent => !isAbsolute(component),
   );
@@ -62,9 +62,23 @@ export const Page: FC<{
   // must render identically in both views.
   const fold = foldSide(number);
   const facingObjects = facing?.components.filter(isAbsolute) ?? [];
+  // @generated — Solo means stacked view, where the pages run down the screen
+  // and a footer list is a scroll away from the object it selects. The viewer
+  // rails the page's left edge instead, at the same height as the art.
+  const railed = side === PageSide.Solo;
+  const objectViewer = (
+    <ObjectViewer
+      pageId={id}
+      components={absoluteObjects}
+      side={fold}
+      facingLabel={facing && pageLabel(facing.number)}
+      stacked={railed}
+    />
+  );
 
   return (
     <div className="page-unit">
+      {railed && <aside className="page-rail">{objectViewer}</aside>}
       {/* Positioned frame so the guides can anchor to the page box alone,
           without the footer, and without becoming multi-column flow content. */}
       <div className="page-frame">
@@ -116,12 +130,7 @@ export const Page: FC<{
       </div>
 
       <div className="page-footer">
-        <ObjectViewer
-          pageId={id}
-          components={absoluteObjects}
-          side={fold}
-          facingLabel={facing && pageLabel(facing.number)}
-        />
+        {!railed && objectViewer}
         <div className="page-label">{pageLabel(number)}</div>
       </div>
     </div>

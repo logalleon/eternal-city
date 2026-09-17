@@ -42,7 +42,9 @@ export const ObjectViewer: FC<{
   side: PageSide.Left | PageSide.Right;
   /** Names the page a spanning object reaches onto. */
   facingLabel?: string;
-}> = ({ pageId, components, side, facingLabel }) => {
+  /** @generated — One chip per line, for the rail beside a single page. */
+  stacked?: boolean;
+}> = ({ pageId, components, side, facingLabel, stacked = false }) => {
   const { mode, selectedComponentId } =
     useContext<UserInterfaceState>(UserInterfaceContext);
   const { pageSize } = useContext(DocumentContext);
@@ -117,7 +119,7 @@ export const ObjectViewer: FC<{
   };
 
   return (
-    <Box className="object-viewer">
+    <Box className={`object-viewer${stacked ? " object-viewer--stacked" : ""}`}>
       {ids.map((id, index) => {
         const component = byId.get(id);
         if (!component) return null;

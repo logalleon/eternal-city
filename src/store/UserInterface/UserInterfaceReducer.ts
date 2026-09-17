@@ -6,6 +6,7 @@ export enum Mode {
 }
 
 export enum Columns {
+  One = "One",
   Two = "Two",
   Three = "Three",
 }
@@ -15,6 +16,17 @@ export enum PageView {
   Single = "Single",
   /** Facing pages butted at the fold, the way the folded sheet reads. */
   SideBySide = "SideBySide",
+}
+
+/**
+ * @generated — How the print twin lays the document out on paper. A viewer
+ * concern rather than a document one: the artifact is the same zine either way.
+ */
+export enum PrintLayout {
+  /** Imposed two-up on landscape sheets, front then back, ready to fold. */
+  Booklet = "Booklet",
+  /** One trim-size page per sheet, in slot order, for a print shop to impose. */
+  SinglePages = "SinglePages",
 }
 
 export enum Zoom {
@@ -44,6 +56,8 @@ export type UserInterfaceState = {
   pageView: PageView;
   // Screen-only scaling. The DOM keeps physical units, so print is unaffected.
   zoom: Zoom;
+  // @generated — Set by the export menu just before printing.
+  printLayout: PrintLayout;
   // @generated — The selected absolute object, set only via the object
   // viewer. Selection is a viewing concern; it never prints.
   selectedComponentId: string | null;
@@ -58,6 +72,7 @@ export enum UserInterfaceActionTypes {
   SET_BLEED = "SET_BLEED",
   SET_PAGE_VIEW = "SET_PAGE_VIEW",
   SET_ZOOM = "SET_ZOOM",
+  SET_PRINT_LAYOUT = "SET_PRINT_LAYOUT",
   SET_SELECTED_COMPONENT = "SET_SELECTED_COMPONENT",
   SET_EDITOR_COLORS = "SET_EDITOR_COLORS",
 }
@@ -83,6 +98,10 @@ export type UserInterfaceActions =
       type: UserInterfaceActionTypes.SET_ZOOM;
       payload: Zoom;
     }
+  | {
+      type: UserInterfaceActionTypes.SET_PRINT_LAYOUT;
+      payload: PrintLayout;
+    }
   // @generated — Null clears the selection.
   | {
       type: UserInterfaceActionTypes.SET_SELECTED_COMPONENT;
@@ -101,6 +120,7 @@ export const initialUserInterface: UserInterfaceState = {
   showBleed: false,
   pageView: PageView.Single,
   zoom: Zoom.Fit,
+  printLayout: PrintLayout.Booklet,
   selectedComponentId: null,
   editor: {},
 };
@@ -135,6 +155,11 @@ export const UserInterfaceReducer = (
       return {
         ...state,
         zoom: payload,
+      };
+    case UserInterfaceActionTypes.SET_PRINT_LAYOUT:
+      return {
+        ...state,
+        printLayout: payload,
       };
     case UserInterfaceActionTypes.SET_SELECTED_COMPONENT:
       return {

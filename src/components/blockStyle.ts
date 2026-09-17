@@ -3,7 +3,11 @@ import {
   BlockColor,
   BlockFont,
   ComponentType,
-  FlowComponent,
+  StyleId,
+  StyleTypography,
+  TextAlign,
+  TextBlock,
+  TextStyle,
   TitleType,
   fontStack,
 } from "../types";
@@ -90,7 +94,7 @@ export const BYLINE_STYLE: LeafStyle = {
 };
 
 /** @generated — The style the block's leaf will render with. */
-export const leafStyle = (component: FlowComponent): LeafStyle => {
+export const leafStyle = (component: TextBlock): LeafStyle => {
   switch (component.componentType) {
     case ComponentType.Title:
       return TITLE_STYLE[component.titleType];
@@ -102,12 +106,36 @@ export const leafStyle = (component: FlowComponent): LeafStyle => {
 };
 
 /**
+ * @generated — The face, size and ink a text block renders with: its linked
+ * style's when it has one, its own otherwise. A dangling id (not in the map)
+ * falls back to the block's own fields, which are what the style stamped on
+ * link. Highlight and align are never a style's and stay on the block. Fed to
+ * leafSx by every text render path, so the leaf and the inline field agree.
+ */
+export const typographyOf = (
+  component: TextBlock,
+  styles: Record<StyleId, TextStyle>
+): StyleTypography => {
+  const style =
+    component.styleId === undefined ? undefined : styles[component.styleId];
+  const { font, fontSize, color, lineHeight } = style ?? component;
+  return { font, fontSize, color, lineHeight };
+};
+
+/**
  * @generated — The leaf's style with the block's own overrides on top.
  * `mb` is deliberately not included; see LeafStyle.
  */
 export const leafSx = (
   style: LeafStyle,
-  overrides: { font?: BlockFont; fontSize?: number; color?: BlockColor },
+  overrides: {
+    font?: BlockFont;
+    fontSize?: number;
+    color?: BlockColor;
+    align?: TextAlign;
+    /** Unitless multiple; absent = the leaf's own leading. */
+    lineHeight?: number;
+  }
 ): CSSObject => ({
   fontFamily: fontStack(overrides.font),
   color: overrides.color ?? style.color,
@@ -120,7 +148,11 @@ export const leafSx = (
   ...(style.fontWeight !== undefined ? { fontWeight: style.fontWeight } : {}),
   ...(style.fontStyle !== undefined ? { fontStyle: style.fontStyle } : {}),
   ...(style.lineHeight !== undefined ? { lineHeight: style.lineHeight } : {}),
+  ...(overrides.lineHeight !== undefined
+    ? { lineHeight: overrides.lineHeight }
+    : {}),
   ...(overrides.fontSize !== undefined
     ? { fontSize: `${overrides.fontSize}px` }
     : {}),
+  ...(overrides.align !== undefined ? { textAlign: overrides.align } : {}),
 });
