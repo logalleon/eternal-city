@@ -8,7 +8,6 @@ import {
   useState,
 } from "react";
 import { DocumentContext } from "../../store/Document";
-import { UserInterfaceContext } from "../../store/UserInterface";
 import { pageGeometry } from "../../utils";
 import { renderLeaf } from "../renderLeaf";
 import {
@@ -72,8 +71,7 @@ export const ReflowMeasurer: FC<{
   stream: FlowStream;
   onLayout: (layout: ReflowLayout) => void;
 }> = ({ stream, onLayout }) => {
-  const { pageSize, styles } = useContext(DocumentContext);
-  const { columns } = useContext(UserInterfaceContext);
+  const { pageSize, styles, columns } = useContext(DocumentContext);
   const boxRef = useRef<HTMLDivElement>(null);
   const publishedRef = useRef<object | null>(null);
   const [fontsTick, setFontsTick] = useState(0);

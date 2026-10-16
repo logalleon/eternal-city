@@ -9,3 +9,5 @@ export * from "./DividerSubmenus";
 export * from "./TableRows";
 export * from "./TableSubmenus";
 export * from "./TextRows";
+export * from "./ImageRows";
+export * from "./ImageSubmenus";

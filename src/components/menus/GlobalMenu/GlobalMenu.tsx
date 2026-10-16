@@ -12,6 +12,7 @@ import {
   FontMenu,
   ModeMenu,
   PageCountMenu,
+  PageNumbersMenu,
   PageSizeMenu,
   PageViewMenu,
   ZoomMenu,
@@ -51,6 +52,7 @@ export const GlobalMenu = () => {
         <FileMenu />
         <Divider orientation="vertical" variant="middle" flexItem />
         {editing && <PageCountMenu />}
+        {editing && <PageNumbersMenu />}
         {editing && <FontMenu />}
         <PageSizeMenu />
         <ColumnsMenu />

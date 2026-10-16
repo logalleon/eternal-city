@@ -25,12 +25,30 @@ const COVER_LABELS: Record<number, string> = {
   2: "Front Cover",
 };
 
+/** @generated — Bounds for the number printed on the first interior page. */
+export const MIN_FIRST_PAGE_NUMBER = 1;
+export const MAX_FIRST_PAGE_NUMBER = 999;
+
+export const clampFirstPageNumber = (value: number): number =>
+  Math.min(
+    MAX_FIRST_PAGE_NUMBER,
+    Math.max(MIN_FIRST_PAGE_NUMBER, Math.round(value)),
+  );
+
+/**
+ * @generated — The number a slot carries, or null for a cover. Interiors
+ * start on slot 3 at `firstPageNumber`, so a zine that counts its front cover
+ * as page 1 sets it to 2.
+ */
+export const folio = (number: number, firstPageNumber = 1): number | null =>
+  number in COVER_LABELS ? null : number - 3 + firstPageNumber;
+
 /**
  * Slot 1 is the back cover and slot 2 the front cover, so interior numbering
- * restarts at 1 on slot 3. Odd interiors land on the left of a spread.
+ * restarts on slot 3. Odd slots land on the left of a spread.
  */
-export const pageLabel = (number: number): string =>
-  COVER_LABELS[number] ?? String(number - 2);
+export const pageLabel = (number: number, firstPageNumber = 1): string =>
+  COVER_LABELS[number] ?? String(folio(number, firstPageNumber));
 
 /**
  * @generated

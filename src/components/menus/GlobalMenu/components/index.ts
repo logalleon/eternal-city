@@ -5,6 +5,7 @@ export * from "./FileMenu";
 export * from "./FontMenu";
 export * from "./ModeMenu";
 export * from "./PageCountMenu";
+export * from "./PageNumbersMenu";
 export * from "./PageSizeMenu";
 export * from "./PageViewMenu";
 export * from "./ZoomMenu";

@@ -2,12 +2,13 @@ import { useCallback, useContext, useState } from "react";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import Snackbar from "@mui/material/Snackbar";
-import { FolderOpen, Save, SaveAs } from "@mui/icons-material";
+import { FolderOpen, NoteAdd, Save, SaveAs } from "@mui/icons-material";
 import {
   DocumentActionTypes,
   DocumentContext,
   DocumentDispatchContext,
   FileOutcome,
+  createDocumentState,
   openFile,
   saveFile,
   saveFileAs,
@@ -25,7 +26,7 @@ import { useWindowTitle } from "./hooks/useWindowTitle";
 import { displayName, failureMessage } from "./fileMenuUtils";
 
 /**
- * File-level commands: Open, Save, Save As, Export. Under the Electron shell
+ * File-level commands: New, Open, Save, Save As, Export. Under the Electron shell
  * these are real filesystem operations behind native dialogs; in a plain
  * browser tab the same buttons degrade to a file picker, a download, and
  * localStorage. Only DocumentState crosses this boundary — the file path and
@@ -89,14 +90,28 @@ export const FileMenu = () => {
     return outcome;
   }, [dispatch]);
 
+  // @generated — A fresh document is a swap like Open: no path, clean, and
+  // (via LOAD_DOCUMENT) no undo history to walk back into the old one.
+  const startNew = useCallback(() => {
+    const state = createDocumentState();
+    dispatch({ type: DocumentActionTypes.LOAD_DOCUMENT, payload: state });
+    setFilePath(null);
+    setSavedContents(serializeDocument(state));
+  }, [dispatch]);
+
   const requestOpen = useCallback(() => {
     if (dirty) setGuard("open");
     else void open();
   }, [dirty, open]);
 
+  const requestNew = useCallback(() => {
+    if (dirty) setGuard("new");
+    else startNew();
+  }, [dirty, startNew]);
+
   const requestClose = useCallback(() => setGuard("close"), []);
 
-  useNativeMenuActions({ open: requestOpen, save, saveAs });
+  useNativeMenuActions({ create: requestNew, open: requestOpen, save, saveAs });
   useUndoShortcut();
   useCloseGuard(dirty, requestClose);
   useWindowTitle(filePath, dirty);
@@ -111,10 +126,19 @@ export const FileMenu = () => {
     }
     if (action === "close") window.candlelight?.closeApp();
     if (action === "open") void open();
+    if (action === "new") startNew();
   };
 
   return (
     <>
+      <IconButton
+        size="small"
+        aria-label="new document"
+        title="New"
+        onClick={requestNew}
+      >
+        <NoteAdd fontSize="small" />
+      </IconButton>
       <IconButton
         size="small"
         aria-label="open document"

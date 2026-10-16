@@ -11,11 +11,12 @@ import {
 } from "../types";
 import { DocumentContext } from "../store/Document";
 import { ReflowContext, StreamEntry, insertionBefore } from "./reflow";
-import { AddMenu } from "./menus";
+import { AddMenu, PaperMenu } from "./menus";
 import { Block } from "./Block";
 import { AbsoluteBlock } from "./AbsoluteBlock";
 import { CrossFoldBlock } from "./CrossFoldBlock";
 import { ObjectViewer } from "./ObjectViewer";
+import { PageFolio } from "./PageFolio";
 import { PageGuides } from "./PageGuides";
 import {
   Mode,
@@ -50,9 +51,9 @@ export const Page: FC<{
 }> = ({ page, side, facing, preview, onPreview }) => {
   const ui = useContext<UserInterfaceState>(UserInterfaceContext);
   const { layout, index } = useContext(ReflowContext);
-  const { pages } = useContext(DocumentContext);
-  const { id, number, components } = page;
-  const { columns, mode, showBleed } = ui;
+  const { pages, columns, firstPageNumber } = useContext(DocumentContext);
+  const { id, number, components, paper } = page;
+  const { mode, showBleed } = ui;
   const editing = mode === Mode.EditingMode;
   // Absolute objects stay in `components` but leave the flow — they render
   // into their own layer and lose their insert zones. Images are always
@@ -100,7 +101,7 @@ export const Page: FC<{
       pageId={id}
       components={absoluteObjects}
       side={fold}
-      facingLabel={facing && pageLabel(facing.number)}
+      facingLabel={facing && pageLabel(facing.number, firstPageNumber)}
       stacked={railed}
     />
   );
@@ -110,7 +111,7 @@ export const Page: FC<{
       {railed && <aside className="page-rail">{objectViewer}</aside>}
       {/* Positioned frame so the guides can anchor to the page box alone,
           without the footer, and without becoming multi-column flow content. */}
-      <div className="page-frame">
+      <div className="page-frame" style={{ backgroundColor: paper }}>
         <div className={`page columns-${columns} ${SIDE_CLASS[side]}`}>
           {editing && (
             <AddMenu
@@ -137,6 +138,7 @@ export const Page: FC<{
             </Fragment>
           ))}
         </div>
+        <PageFolio number={number} />
         {/* The facing page's halves. Rendered in every mode and both views,
             because this is artwork rather than chrome — which is also what
             makes each page independently printable at imposition time. Drawn
@@ -175,7 +177,8 @@ export const Page: FC<{
 
       <div className="page-footer">
         {!railed && objectViewer}
-        <div className="page-label">{pageLabel(number)}</div>
+        {editing && <PaperMenu page={page} />}
+        <div className="page-label">{pageLabel(number, firstPageNumber)}</div>
       </div>
     </div>
   );

@@ -2,20 +2,20 @@ import { useContext } from "react";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import { CropPortrait, VerticalSplit, ViewColumn } from "@mui/icons-material";
+import { Columns } from "../../../../types";
 import {
-  Columns,
-  UserInterfaceActionTypes,
-  UserInterfaceContext,
-  UserInterfaceDispatchContext,
-} from "../../../../store/UserInterface";
+  DocumentActionTypes,
+  DocumentContext,
+  DocumentDispatchContext,
+} from "../../../../store/Document";
 
 export const ColumnsMenu = () => {
-  const { columns } = useContext(UserInterfaceContext);
-  const dispatch = useContext(UserInterfaceDispatchContext);
+  const { columns } = useContext(DocumentContext);
+  const dispatch = useContext(DocumentDispatchContext);
 
   const onChange = (_e: unknown, value: Columns | null) => {
     if (value) {
-      dispatch({ type: UserInterfaceActionTypes.SET_COLUMNS, payload: value });
+      dispatch({ type: DocumentActionTypes.SET_COLUMNS, payload: value });
     }
   };
 

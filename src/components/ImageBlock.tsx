@@ -1,5 +1,5 @@
 import { FC, useContext } from "react";
-import { Image as ImageType } from "../types";
+import { Image as ImageType, imageFilterCss } from "../types";
 import { imageSizeIn } from "../utils";
 import { Mode, UserInterfaceContext } from "../store/UserInterface";
 
@@ -15,13 +15,19 @@ import { Mode, UserInterfaceContext } from "../store/UserInterface";
  */
 export const ImageBlock: FC<{ component: ImageType }> = ({ component }) => {
   const { mode } = useContext(UserInterfaceContext);
-  const { natural, src, alt, scale } = component;
+  const { natural, src, alt, scale, filter } = component;
   const size = imageSizeIn(natural, scale);
 
   return (
     <span className="image">
       {/* Plain img, not MUI Box — this is document content, not chrome. */}
-      <img src={src} alt={alt} style={{ width: `${size.w}in` }} />
+      {/* @generated — The filter rides the img, not the wrapper, so the
+          dims badge stays legible. */}
+      <img
+        src={src}
+        alt={alt}
+        style={{ width: `${size.w}in`, filter: imageFilterCss(filter) }}
+      />
       {mode === Mode.EditingMode && (
         <span className="image__dims">
           {natural.w} × {natural.h} px · {size.w.toFixed(2)} ×{" "}

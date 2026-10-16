@@ -48,6 +48,23 @@
   background: var(--paper);
 }
 
+// @generated — The printed page number (see PageFolio). Centred in the bottom
+// margin band, outside the multicol box so it costs the flow nothing. No
+// z-index: it paints over the paper fill and under every reserved layer, so
+// art placed over it wins. Artwork — it prints.
+.page-folio {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--page-margin) / 2);
+  transform: translateY(50%);
+  text-align: center;
+  font-size: 9pt;
+  line-height: 1;
+  color: var(--ink);
+  pointer-events: none;
+}
+
 // The bleed rule sits outside the trim edge, so nothing here may be clipped.
 .page-guides {
   position: absolute;

@@ -23,7 +23,7 @@ import {
   UserInterfaceContext,
   UserInterfaceState,
 } from "../store/UserInterface";
-import { cssLengthToIn, pxToInches } from "../utils";
+import { blendOf, cssLengthToIn, pxToInches } from "../utils";
 import { BlockContextMenu } from "./menus/BlockContextMenu";
 import { useAbsoluteMenu } from "./useAbsoluteMenu";
 
@@ -285,6 +285,10 @@ export const AbsoluteBlock: FC<{
             // Stacks within .page-absolute (layer 2 of the reserved scale),
             // never against the guides or cross-fold layers.
             zIndex,
+            // @generated — On this box, not the img: the z-index makes this
+            // the stacking context, and a blend set inside it would only see
+            // its own transparent backdrop.
+            mixBlendMode: blendOf(component),
           } as CSSProperties
         }
         onPointerDown={movable ? onPointerDown : undefined}

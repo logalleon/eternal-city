@@ -14,6 +14,7 @@ import {
   ComponentType,
   Divider as DividerType,
   Font,
+  Image,
   PageComponent,
   StyleTypography,
   Table,
@@ -34,6 +35,9 @@ import {
   DividerRows,
   DividerStyleSubmenu,
   FontSubmenu,
+  ImageBlendSubmenu,
+  ImageFilterSubmenu,
+  ImageRows,
   StyleSubmenu,
   TableColorSubmenu,
   TableRows,
@@ -85,6 +89,8 @@ export const BlockContextMenu: FC<{
   const [textStyleAnchor, setTextStyleAnchor] = useState<null | HTMLElement>(
     null,
   );
+  const [filterAnchor, setFilterAnchor] = useState<null | HTMLElement>(null);
+  const [blendAnchor, setBlendAnchor] = useState<null | HTMLElement>(null);
 
   const update = (changes: Partial<PageComponent>) =>
     dispatch({
@@ -97,6 +103,8 @@ export const BlockContextMenu: FC<{
     setColorAnchor(null);
     setStyleAnchor(null);
     setTextStyleAnchor(null);
+    setFilterAnchor(null);
+    setBlendAnchor(null);
     onClose();
   };
 
@@ -106,6 +114,8 @@ export const BlockContextMenu: FC<{
     component.componentType === ComponentType.Divider ? component : null;
   const table: Table | null =
     component.componentType === ComponentType.Table ? component : null;
+  const image: Image | null =
+    component.componentType === ComponentType.Image ? component : null;
 
   const linkedStyle =
     text?.styleId === undefined ? undefined : styles[text.styleId];
@@ -171,6 +181,13 @@ export const BlockContextMenu: FC<{
             update={update}
             onOpenFont={setFontAnchor}
             onOpenColor={setColorAnchor}
+          />
+        )}
+        {image && (
+          <ImageRows
+            image={image}
+            onOpenFilter={setFilterAnchor}
+            onOpenBlend={setBlendAnchor}
           />
         )}
         {!absolute && onMakeAbsolute && (
@@ -251,6 +268,22 @@ export const BlockContextMenu: FC<{
             setStyleAnchor(null);
           }}
           onClose={() => setStyleAnchor(null)}
+        />
+      )}
+      {image && (
+        <ImageFilterSubmenu
+          anchor={filterAnchor}
+          image={image}
+          onSelect={(filter) => update({ filter })}
+          onClose={() => setFilterAnchor(null)}
+        />
+      )}
+      {image && (
+        <ImageBlendSubmenu
+          anchor={blendAnchor}
+          image={image}
+          onSelect={(blend) => update({ blend })}
+          onClose={() => setBlendAnchor(null)}
         />
       )}
       {table && (

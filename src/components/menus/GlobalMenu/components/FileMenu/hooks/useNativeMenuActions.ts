@@ -6,21 +6,23 @@ import {
 import { editingFieldFocused } from "../fileMenuUtils";
 
 /**
- * The native File/Edit menus (⌘O/⌘S/⇧⌘S/⌘Z/⇧⌘Z) route through the bridge to
+ * The native File/Edit menus (⌘N/⌘O/⌘S/⇧⌘S/⌘Z/⇧⌘Z) route through the bridge to
  * the same handlers the toolbar buttons use. No-op outside Electron.
  */
 export const useNativeMenuActions = (handlers: {
+  create: () => void;
   open: () => void;
   save: () => void;
   saveAs: () => void;
 }) => {
   const dispatch = useContext(DocumentDispatchContext);
-  const { open, save, saveAs } = handlers;
+  const { create, open, save, saveAs } = handlers;
 
   useEffect(() => {
     const bridge = window.candlelight;
     if (!bridge) return;
     return bridge.onMenuAction((action) => {
+      if (action === "new") create();
       if (action === "open") open();
       if (action === "save") save();
       if (action === "save-as") saveAs();
@@ -37,5 +39,5 @@ export const useNativeMenuActions = (handlers: {
           });
       }
     });
-  }, [open, save, saveAs, dispatch]);
+  }, [create, open, save, saveAs, dispatch]);
 };

@@ -7,8 +7,8 @@ import {
   clampFontSize,
   clampLineHeight,
   isTextBlock,
-} from "../../types";
-import type { DocumentState } from "./DocumentReducer";
+} from "../../../types";
+import type { DocumentState } from "./types";
 
 /**
  * @generated

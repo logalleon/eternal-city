@@ -14,6 +14,8 @@ export type PageSpec = {
   margin: string;
   /** How far background art must extend past the trim edge to survive cutting. */
   bleed: string;
+  /** @generated — The stock a booklet sheet face prints on: two trims wide. */
+  sheet: string;
 };
 
 export const PAGE_SPECS: Record<PageSize, PageSpec> = {
@@ -23,6 +25,7 @@ export const PAGE_SPECS: Record<PageSize, PageSpec> = {
     height: "11in",
     margin: "0.5in",
     bleed: "0.125in",
+    sheet: "Tabloid (11 × 17 in)",
   },
   [PageSize.HalfLetter]: {
     label: "Half-Letter",
@@ -30,6 +33,7 @@ export const PAGE_SPECS: Record<PageSize, PageSpec> = {
     height: "8.5in",
     margin: "0.375in",
     bleed: "0.125in",
+    sheet: "Letter",
   },
   [PageSize.A4]: {
     label: "A4",
@@ -37,6 +41,7 @@ export const PAGE_SPECS: Record<PageSize, PageSpec> = {
     height: "297mm",
     margin: "12mm",
     bleed: "3mm",
+    sheet: "A3",
   },
   [PageSize.A5]: {
     label: "A5",
@@ -44,6 +49,7 @@ export const PAGE_SPECS: Record<PageSize, PageSpec> = {
     height: "210mm",
     margin: "10mm",
     bleed: "3mm",
+    sheet: "A4",
   },
 };
 

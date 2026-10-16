@@ -1,6 +1,7 @@
 import { TextAlign } from "./align";
 import { BlockColor } from "./color";
 import { DividerStyle } from "./divider";
+import { BlendMode, ImageFilter } from "./imageEffects";
 import { BlockFont } from "./font";
 import { StyleId } from "./style";
 import { TableCells, TableColumnWidths } from "./table";
@@ -138,6 +139,14 @@ export interface Image extends BaseComponent {
   natural: NaturalSize;
   /** 1 = native resolution (px → in at 96dpi). Scalar, so ratio can't drift. */
   scale?: number;
+  /** @generated — Preset CSS filter on the pixels. Absent = none. */
+  filter?: ImageFilter;
+  /**
+   * @generated — How the image combines with the absolute objects beneath it
+   * on its page. Absent = normal. Only objects in the same layer blend: the
+   * paper fill and flow text sit below `.page-absolute`'s stacking context.
+   */
+  blend?: BlendMode;
 }
 
 /**
@@ -241,4 +250,9 @@ export type Page = {
   id: string;
   number: number;
   components: PageComponent[];
+  /**
+   * @generated — Paper fill, `#rrggbb`. Absent = white. Fills the trim box;
+   * a home printer's unprintable margin still shows as white edges.
+   */
+  paper?: BlockColor;
 };

@@ -28,7 +28,7 @@ Two stores, composed in [src/store/Store.tsx](src/store/Store.tsx):
 - **`DocumentState`** ([src/store/Document/](src/store/Document/)) — the artifact. Pages, blocks,
   page size.
 - **`UserInterfaceState`** ([src/store/UserInterface/](src/store/UserInterface/)) — the viewer.
-  Edit/view mode, column count, guides, single/spread view, zoom.
+  Edit/view mode, guides, single/spread view, zoom.
 
 Each store is the same four-part pattern: a reducer, a state context, a dispatch context, and a
 `withXProvider` HOC. Store access is always `useContext(SomeContext)` directly — no wrapper hooks.
@@ -76,6 +76,26 @@ page. Bleed guides follow ownership: a solo page draws its own (`PageGuides`), a
 one rule around the whole spread plus a fold line (`SpreadGuides`), because the pair is continuous
 paper and a trim edge down the middle would be a lie.
 
+### Reflow is derived, never persisted
+
+Flow blocks reflow across interior pages ([src/components/reflow/](src/components/reflow/)).
+The document is never rewritten: each block keeps its authored page (its *owner*), and a hidden
+measurer (`ReflowMeasurer`) derives which page actually *displays* it. Because the page is a
+multicol box with `column-fill: auto`, overflow lands in columns past the content edge — the
+measurer renders each page's candidates into an off-screen page-shaped box and reads where the
+browser put them, so pagination is exact whatever the fonts, columns, or `break-inside` rules.
+
+Rules the layout obeys: blocks only move *forward* from their owner (page composition is
+authored, never balanced backward); whole blocks move, they never split mid-paragraph; covers
+(slots 1–2) never give or take overflow; overflow past the last page stays visible there and
+surfaces an "add a sheet" offer (`OverflowNotice`) — never an automatic `ADD_PAGES`. Recomputing
+from scratch on every change is what makes it reversible: shrink the text and blocks come home.
+
+`ReflowProvider` wraps both the live `Document` and `PrintDocument`, so screen and export agree.
+`Page` resolves the layout's ids through a live index, dispatches target the owner page, and the
+one gesture that cares where a block is *shown* — make-absolute — carries a `targetPageId` so the
+object pins to the page the author is looking at.
+
 ### Key rule: document state vs UI state
 
 Anything that affects the printed artifact belongs in `DocumentState`. Anything that only affects
@@ -86,8 +106,8 @@ what the author sees on screen belongs in `UserInterfaceState`.
 - Single vs. spread view, and zoom → UI. Both only change how the author sees the pages.
 - The cover-first slot order and the multiple-of-4 page count → document. They are properties of
   the artifact.
-- Columns → currently UI, but it changes the printed layout, so it should migrate to document
-  state. Left alone for now.
+- Columns → document. They change where the flow breaks, and so what prints.
+- Page numbers (show + first interior number) and per-page paper color → document.
 
 ## Conventions
 
@@ -145,8 +165,8 @@ Ordered. Each item is a pass.
 
 Also wanted, unscheduled: single-column layout (`Columns.One` — three columns on A5 is unreadable,
 and a two-column cover is odd), drag-and-drop block reordering, page reordering (with no per-page
-delete, content on the wrong slot currently has no fix but re-typing), a gutter/bind allowance on
-the safe-area guide, and moving `columns` into document state.
+delete, content on the wrong slot currently has no fix but re-typing), and a gutter/bind allowance on
+the safe-area guide.
 
 ### Zine imposition
 

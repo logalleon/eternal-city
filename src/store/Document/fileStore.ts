@@ -47,7 +47,7 @@ const pickBrowserFile = (): Promise<string | null> =>
 /** Browser Save As: a download. */
 const downloadBrowserFile = (contents: string) => {
   const url = URL.createObjectURL(
-    new Blob([contents], { type: "application/json" })
+    new Blob([contents], { type: "application/json" }),
   );
   const anchor = document.createElement("a");
   anchor.href = url;
@@ -77,7 +77,7 @@ export const openFile = async (): Promise<FileOutcome> => {
 
 export const saveFile = async (
   path: string | null,
-  state: DocumentState
+  state: DocumentState,
 ): Promise<FileOutcome> => {
   const bridge = window.candlelight;
   if (!bridge) {
@@ -97,7 +97,7 @@ export const saveFile = async (
 };
 
 export const saveFileAs = async (
-  state: DocumentState
+  state: DocumentState,
 ): Promise<FileOutcome> => {
   const contents = serializeDocument(state);
   const bridge = window.candlelight;

@@ -16,8 +16,7 @@ import { SinglePages } from "./components/SinglePages";
  * @media print rules in _print.scss. The export menu picks the layout.
  *
  * Pages render under their own UI provider so no authoring affordance can
- * leak into output: viewing mode, no bleed guides, no selection. Columns pass
- * through from the live state because they change the printed layout.
+ * leak into output: viewing mode, no bleed guides, no selection.
  */
 const LAYOUT: Record<PrintLayout, FC> = {
   [PrintLayout.Booklet]: Booklet,
@@ -36,9 +35,7 @@ export const PrintDocument = () => {
 
   return (
     <div className="print-root">
-      {/* @generated — A seeded provider reads its seed once, at mount, so it
-          is keyed on the one live setting that changes printed output. */}
-      <UserInterfaceProvider key={ui.columns} initialState={printUi}>
+      <UserInterfaceProvider initialState={printUi}>
         <Layout />
       </UserInterfaceProvider>
     </div>

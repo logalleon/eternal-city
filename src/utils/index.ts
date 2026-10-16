@@ -1,3 +1,4 @@
+export * from "./blend";
 export * from "./centering";
 export * from "./crossFold";
 export * from "./geometry";

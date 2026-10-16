@@ -16,7 +16,13 @@ export type OpenedFile =
 
 export type SaveResult = { path: string } | { error: string } | null;
 
-export type MenuAction = "open" | "save" | "save-as" | "undo" | "redo";
+export type MenuAction =
+  | "new"
+  | "open"
+  | "save"
+  | "save-as"
+  | "undo"
+  | "redo";
 
 export type CandlelightBridge = {
   open: () => Promise<OpenedFile>;

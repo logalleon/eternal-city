@@ -1,5 +1,6 @@
 import { CSSProperties, FC } from "react";
 import { PageComponent, PageSide } from "../types";
+import { blendOf } from "../utils";
 import { renderLeaf } from "./renderLeaf";
 
 /**
@@ -43,6 +44,8 @@ export const CrossFoldBlock: FC<{
           left: `calc(${x}in ${shift} var(--page-width))`,
           top: `${y}in`,
           zIndex,
+          // @generated — Same as AbsoluteBlock: the box is the stacking context.
+          mixBlendMode: blendOf(component),
         } as CSSProperties
       }
     >

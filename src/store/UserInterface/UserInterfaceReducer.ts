@@ -5,12 +5,6 @@ export enum Mode {
   ViewingMode = "ViewingMode",
 }
 
-export enum Columns {
-  One = "One",
-  Two = "Two",
-  Three = "Three",
-}
-
 export enum PageView {
   /** One page at a time, stacked vertically. */
   Single = "Single",
@@ -49,7 +43,6 @@ export type EditorColors = {
 
 export type UserInterfaceState = {
   mode: Mode;
-  columns: Columns;
   // Trim/bleed/safe-area overlay. An authoring aid — it never prints, and it
   // is deliberately available in both editing and viewing mode.
   showBleed: boolean;
@@ -68,7 +61,6 @@ export type UserInterfaceState = {
 
 export enum UserInterfaceActionTypes {
   SET_MODE = "SET_MODE",
-  SET_COLUMNS = "SET_COLUMNS",
   SET_BLEED = "SET_BLEED",
   SET_PAGE_VIEW = "SET_PAGE_VIEW",
   SET_ZOOM = "SET_ZOOM",
@@ -81,10 +73,6 @@ export type UserInterfaceActions =
   | {
       type: UserInterfaceActionTypes.SET_MODE;
       payload: Mode;
-    }
-  | {
-      type: UserInterfaceActionTypes.SET_COLUMNS;
-      payload: Columns;
     }
   | {
       type: UserInterfaceActionTypes.SET_BLEED;
@@ -116,7 +104,6 @@ export type UserInterfaceActions =
 
 export const initialUserInterface: UserInterfaceState = {
   mode: Mode.EditingMode,
-  columns: Columns.Two,
   showBleed: false,
   pageView: PageView.Single,
   zoom: Zoom.Fit,
@@ -135,11 +122,6 @@ export const UserInterfaceReducer = (
       return {
         ...state,
         mode: payload,
-      };
-    case UserInterfaceActionTypes.SET_COLUMNS:
-      return {
-        ...state,
-        columns: payload,
       };
     case UserInterfaceActionTypes.SET_BLEED:
       return {

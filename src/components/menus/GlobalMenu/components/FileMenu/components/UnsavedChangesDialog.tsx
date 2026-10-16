@@ -6,11 +6,12 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 
 /** What would discard unsaved work if it went ahead. */
-export type GuardedAction = "close" | "open";
+export type GuardedAction = "close" | "open" | "new";
 
 const PROMPT: Record<GuardedAction, string> = {
   close: "Save changes before closing?",
   open: "Save changes before opening another document?",
+  new: "Save changes before starting a new document?",
 };
 
 /** Resolves a guarded action: save first, discard, or stay put. */

@@ -1,31 +1,28 @@
 import {
   BlockFont,
-  clampDividerPadding,
-  clampDividerThickness,
+  Columns,
+  clampFirstPageNumber,
   clampFontSize,
-  clampLineHeight,
-  clampTableCellPadding,
-  clampTableColumns,
-  clampTableRows,
   ComponentType,
   Font,
-  isBlockColor,
-  isDividerStyle,
+  isColumns,
   isTableCells,
-  isTextAlign,
   PAGES_PER_SHEET,
   Page,
   PageComponent,
   PageSize,
-  repairColumnWidths,
   StyleId,
-  tableColumns,
-  tableRows,
   TextStyle,
   TitleType,
 } from "../../types";
-import { resizeCells } from "../../utils";
 import { DocumentState, initialDocumentState } from "./DocumentReducer";
+import { repairComponent, repairPage } from "./componentRepairs";
+import {
+  isRecord,
+  repairStyles,
+  validFavoriteFonts,
+  validPosition,
+} from "./utils";
 
 export const STORAGE_KEY = "candlelight_project";
 
@@ -40,14 +37,6 @@ type SavedProject = {
   version: number;
   document: DocumentState;
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
-
-const validPosition = (value: unknown): boolean =>
-  isRecord(value) &&
-  Number.isFinite(value.x as number) &&
-  Number.isFinite(value.y as number);
 
 /**
  * Per-type, because the block union has no field every member shares beyond
@@ -102,48 +91,6 @@ const validComponent = (value: unknown): value is PageComponent => {
   }
 };
 
-// @generated — Any family string is a legal favorite, for the same reason any
-// string is a legal newBlockFont: system faces are an open set.
-const validFavoriteFonts = (value: unknown): value is BlockFont[] =>
-  Array.isArray(value) && value.every((font) => typeof font === "string");
-
-/**
- * @generated — Styles are repaired entry by entry, like normalize() repairs a
- * block, rather than rejecting the document: a style with a bad color loses
- * the color, a style with no usable id or name is dropped. Only a `styles`
- * that isn't a record at all is corrupt.
- */
-const repairStyle = (value: unknown): TextStyle | null => {
-  if (!isRecord(value)) return null;
-  const { id, name, font, fontSize, color, lineHeight, align } = value;
-  if (typeof id !== "string" || typeof name !== "string") return null;
-  if (name.trim() === "") return null;
-  const size = clampedPx(fontSize, clampFontSize);
-  const leading = clampedPx(lineHeight, clampLineHeight);
-  return {
-    id,
-    name: name.trim(),
-    ...(typeof font === "string" ? { font } : {}),
-    ...(size !== undefined ? { fontSize: size } : {}),
-    ...(isBlockColor(color) ? { color } : {}),
-    ...(leading !== undefined ? { lineHeight: leading } : {}),
-    ...(isTextAlign(align) ? { align } : {}),
-  };
-};
-
-const repairStyles = (
-  value: Record<string, unknown>
-): Record<StyleId, TextStyle> => {
-  const styles: Record<StyleId, TextStyle> = {};
-  for (const [key, entry] of Object.entries(value)) {
-    const style = repairStyle(entry);
-    // Keyed by its own id, not the map key: a hand-edited save can't leave
-    // a style that reports one id under another.
-    if (style && style.id === key) styles[style.id] = style;
-  }
-  return styles;
-};
-
 const validPage = (value: unknown): value is Page =>
   isRecord(value) &&
   typeof value.id === "string" &&
@@ -159,118 +106,17 @@ const validPages = (value: unknown): value is Page[] =>
 /**
  * `index` and `number` are derived from array order, and `editing` is transient
  * UI that should never come back from a save, so all three are recomputed here
- * instead of being trusted.
- *
- * A `font` that isn't a string is dropped here rather than rejected in
- * `validComponent`, and that placement is the point: rejecting one block
- * rejects the whole document. Since system fonts arrived the value is an open
- * set — any family string is kept as-is, and a save naming a font this machine
- * doesn't have still loads; it just falls through the CSS stack. A `fontSize`
- * that isn't a usable number is dropped the same way, and a usable one is
- * clamped — a hand-edited save saying 200 shouldn't throw its block away.
- *
- * @generated — `color` and `highlight` are dropped unless they are `#rrggbb`.
- * Stricter than `font`, and deliberately so: an unknown family degrades to the
- * next face in the stack, but an unparseable color makes the whole `sx` rule
- * invalid and the block renders in a color nobody chose.
+ * instead of being trusted. Every other field is repaired, never rejected —
+ * see componentRepairs.
  */
-const clampedPx = (
-  value: unknown,
-  clamp: (n: number) => number
-): number | undefined =>
-  typeof value === "number" && Number.isFinite(value)
-    ? clamp(value)
-    : undefined;
-
 const normalize = (pages: Page[], styles: Record<StyleId, TextStyle>): Page[] =>
   pages.map((page, i) => ({
-    ...page,
+    ...repairPage(page),
     number: i + 1,
     components: page.components.map((component, index) => ({
-      ...component,
+      ...repairComponent(component, styles),
       index,
       editing: false,
-      // @generated — A link to a style that didn't survive is dropped, so a
-      // dangling id is never saved. The block keeps the values the style
-      // stamped on it, so it still renders as it did.
-      ...("styleId" in component &&
-      component.styleId !== undefined &&
-      !(component.styleId in styles)
-        ? { styleId: undefined }
-        : {}),
-      ...("font" in component && typeof component.font !== "string"
-        ? { font: undefined }
-        : {}),
-      ...("fontSize" in component
-        ? {
-            fontSize:
-              typeof component.fontSize === "number" &&
-              Number.isFinite(component.fontSize)
-                ? clampFontSize(component.fontSize)
-                : undefined,
-          }
-        : {}),
-      ...("color" in component && !isBlockColor(component.color)
-        ? { color: undefined }
-        : {}),
-      // @generated — Same rule as fontSize: unusable is dropped, usable is
-      // clamped.
-      ...("lineHeight" in component
-        ? { lineHeight: clampedPx(component.lineHeight, clampLineHeight) }
-        : {}),
-      ...("highlight" in component && !isBlockColor(component.highlight)
-        ? { highlight: undefined }
-        : {}),
-      // @generated — Same rule as color: an unknown value is dropped, not
-      // rejected, and drops to left.
-      ...("align" in component && !isTextAlign(component.align)
-        ? { align: undefined }
-        : {}),
-      // @generated — Divider numbers follow fontSize's rule: unusable is
-      // dropped, usable is clamped. Style follows align's: unknown drops to
-      // the default.
-      ...("padding" in component
-        ? { padding: clampedPx(component.padding, clampDividerPadding) }
-        : {}),
-      ...("thickness" in component
-        ? { thickness: clampedPx(component.thickness, clampDividerThickness) }
-        : {}),
-      ...("style" in component && !isDividerStyle(component.style)
-        ? { style: undefined }
-        : {}),
-      // @generated — Table: a hand-edited save past the bounds is truncated,
-      // not rejected. Never pads — validComponent already refused an empty
-      // grid. The colors and padding follow the divider's rules.
-      ...("cells" in component
-        ? {
-            cells: resizeCells(
-              component.cells,
-              clampTableRows(tableRows(component.cells)),
-              clampTableColumns(tableColumns(component.cells))
-            ),
-          }
-        : {}),
-      // @generated — Checked against the clamped column count above, so a
-      // truncated grid drops widths that no longer fit it.
-      ...("columnWidths" in component
-        ? {
-            columnWidths: repairColumnWidths(
-              component.columnWidths,
-              clampTableColumns(tableColumns(component.cells))
-            ),
-          }
-        : {}),
-      ...("cellPadding" in component
-        ? {
-            cellPadding: clampedPx(
-              component.cellPadding,
-              clampTableCellPadding
-            ),
-          }
-        : {}),
-      ...("borderColor" in component && !isBlockColor(component.borderColor)
-        ? { borderColor: undefined }
-        : {}),
     })),
   }));
 
@@ -312,6 +158,24 @@ export const parse = (raw: string): DocumentState | null => {
   if (document.styles !== undefined && !isRecord(document.styles)) {
     return null;
   }
+  // @generated — The three below were added after version 2 shipped, so
+  // absent is every older save; a present value of the wrong type is corrupt.
+  if (document.columns !== undefined && !isColumns(document.columns)) {
+    return null;
+  }
+  if (
+    document.showPageNumbers !== undefined &&
+    typeof document.showPageNumbers !== "boolean"
+  ) {
+    return null;
+  }
+  if (
+    document.firstPageNumber !== undefined &&
+    (typeof document.firstPageNumber !== "number" ||
+      !Number.isFinite(document.firstPageNumber))
+  ) {
+    return null;
+  }
   if (!validPages(document.pages)) return null;
 
   const styles =
@@ -331,6 +195,13 @@ export const parse = (raw: string): DocumentState | null => {
         ? undefined
         : Array.from(new Set(document.favoriteFonts)),
     styles,
+    // @generated — Two was the UI default before columns moved here.
+    columns: (document.columns as Columns | undefined) ?? Columns.Two,
+    showPageNumbers: (document.showPageNumbers as boolean | undefined) ?? false,
+    firstPageNumber:
+      document.firstPageNumber === undefined
+        ? 1
+        : clampFirstPageNumber(document.firstPageNumber as number),
     pages,
     numberOfPages: pages.length,
   };

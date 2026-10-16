@@ -4,7 +4,11 @@ import {
   DocumentState,
   initialDocumentState,
 } from "./DocumentReducer";
-import { DocumentWithHistory, HistoryActions, historyReducer } from "./DocumentHistory";
+import {
+  DocumentWithHistory,
+  HistoryActions,
+  historyReducer,
+} from "./DocumentHistory";
 import { initializeDocumentState } from "./documentStorage";
 import type { FC } from "react";
 

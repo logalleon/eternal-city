@@ -69,6 +69,11 @@ const buildMenu = () =>
       label: "File",
       submenu: [
         {
+          label: "New",
+          accelerator: "CmdOrCtrl+N",
+          click: () => send("menu:action", "new"),
+        },
+        {
           label: "Open…",
           accelerator: "CmdOrCtrl+O",
           click: () => send("menu:action", "open"),
