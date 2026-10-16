@@ -1,36 +1,14 @@
-import { CSSProperties, FC, useContext, useState } from "react";
-import {
-  GesturePreview,
-  PAGE_SPECS,
-  PageSide,
-  PageSize,
-  Page as PageType,
-} from "../types";
+import { FC, useContext, useState } from "react";
+import { GesturePreview, PageSide, Page as PageType } from "../types";
 import { Page } from "./Page";
 import { SpreadGuides } from "./SpreadGuides";
 import { DocumentContext } from "../store/Document";
+import { pageGeometry } from "../utils";
 import {
   PageView,
   UserInterfaceContext,
   UserInterfaceState,
 } from "../store/UserInterface";
-
-/**
- * Geometry is published once per spread rather than once per page, so both
- * facing pages, their footers, and the spread-level guides all read the same
- * source of truth. `--spread-width` is exact: in side-by-side view the pages
- * butt at the gutter with no gap, which is what lets cross-fold art span them.
- */
-const geometry = (pageSize: PageSize): CSSProperties => {
-  const { width, height, margin, bleed } = PAGE_SPECS[pageSize];
-  return {
-    "--page-width": width,
-    "--page-height": height,
-    "--page-margin": margin,
-    "--page-bleed": bleed,
-    "--spread-width": `calc(2 * ${width})`,
-  } as CSSProperties;
-};
 
 const SPREAD_CLASS: Record<PageView, string> = {
   [PageView.Single]: "spread--stacked",
@@ -64,10 +42,13 @@ export const Spread: FC<{ pages: PageType[] }> = ({ pages }) => {
   const sideBySide = pageView === PageView.SideBySide;
   const [preview, setPreview] = useState<GesturePreview | null>(null);
 
+  // Geometry is published once per spread rather than once per page, so both
+  // facing pages, their footers, and the spread-level guides all read the
+  // same source of truth.
   return (
     <div
       className={`spread ${SPREAD_CLASS[pageView]}`}
-      style={geometry(pageSize)}
+      style={pageGeometry(pageSize)}
     >
       {pages.map((page, index) => (
         <Page

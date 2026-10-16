@@ -113,7 +113,7 @@ export const BlockContextMenu: FC<{
     ? typographyOf(text, styles)
     : { font: table?.font, fontSize: table?.fontSize, color: table?.color };
 
-  // Face, size, ink and leading: the style's when the block is linked to one.
+  // Face, size, ink, leading and alignment: the style's when the block is linked to one.
   const updateTypography = (changes: Partial<StyleTypography>) =>
     linkedStyle
       ? dispatch({
@@ -150,7 +150,6 @@ export const BlockContextMenu: FC<{
             text={text}
             typography={typography}
             styleName={linkedStyle?.name}
-            update={update}
             updateTypography={updateTypography}
             onEdit={onEdit && run(onEdit)}
             onOpenStyle={setTextStyleAnchor}

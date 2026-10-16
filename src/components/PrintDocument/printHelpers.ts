@@ -1,18 +1,8 @@
-import { CSSProperties } from "react";
 import { GesturePreview, PAGE_SPECS, PageSize } from "../../types";
 import { sheetWidth } from "../../utils";
 
 /** Same custom properties Spread publishes, so pages print exactly as drawn. */
-export const geometry = (pageSize: PageSize): CSSProperties => {
-  const { width, height, margin, bleed } = PAGE_SPECS[pageSize];
-  return {
-    "--page-width": width,
-    "--page-height": height,
-    "--page-margin": margin,
-    "--page-bleed": bleed,
-    "--spread-width": `calc(2 * ${width})`,
-  } as CSSProperties;
-};
+export { pageGeometry as geometry } from "../../utils";
 
 /** @page cannot read custom properties, so the paper size is a literal here. */
 const pageRule = (width: string, height: string): string =>

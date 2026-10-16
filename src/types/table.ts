@@ -9,6 +9,15 @@
  */
 export type TableCells = string[][];
 
+/**
+ * @generated
+ * One share of the table's width per column, summing to 1. Shares rather than
+ * a length because a table is flow-only and always fills its text column, so
+ * its absolute width changes with the page size and column count while the
+ * proportions the author dragged should not.
+ */
+export type TableColumnWidths = number[];
+
 export const DEFAULT_TABLE_ROWS = 3;
 export const DEFAULT_TABLE_COLUMNS = 3;
 export const DEFAULT_TABLE_CELL_PADDING = 4;
@@ -19,6 +28,8 @@ export const MIN_TABLE_ROWS = 1;
 export const MAX_TABLE_ROWS = 50;
 export const MIN_TABLE_COLUMNS = 1;
 export const MAX_TABLE_COLUMNS = 12;
+/** Smallest share a column can be dragged to. 12 columns still fit. */
+export const MIN_TABLE_COLUMN_WIDTH = 0.04;
 export const MIN_TABLE_CELL_PADDING = 0;
 export const MAX_TABLE_CELL_PADDING = 64;
 
@@ -49,3 +60,22 @@ export const isTableCells = (value: unknown): value is TableCells =>
       row.length === value[0].length &&
       row.every((cell) => typeof cell === "string"),
   );
+
+/**
+ * @generated — Usable means one finite share per column, each at least the
+ * minimum. Anything else is dropped to equal columns rather than repaired.
+ * Rescaled to sum to 1 so a hand-edited save can't over- or underfill.
+ */
+export const repairColumnWidths = (
+  value: unknown,
+  columns: number,
+): TableColumnWidths | undefined => {
+  if (!Array.isArray(value) || value.length !== columns) return undefined;
+  if (!value.every((w) => typeof w === "number" && Number.isFinite(w) && w > 0))
+    return undefined;
+  const total = (value as number[]).reduce((sum, w) => sum + w, 0);
+  const widths = (value as number[]).map((w) => w / total);
+  return widths.every((w) => w >= MIN_TABLE_COLUMN_WIDTH - 1e-6)
+    ? widths
+    : undefined;
+};

@@ -1,3 +1,4 @@
+import { TextAlign } from "./align";
 import { BlockColor } from "./color";
 import { BlockFont } from "./font";
 
@@ -9,7 +10,7 @@ export type StyleId = string;
  * A named bundle of typography saved with the project. A block that carries
  * a `styleId` renders with the style's fields at render time — a live link,
  * not a copy — so redefining the style restyles every block that uses it.
- * Highlight and alignment are per-block and deliberately not part of one.
+ * Highlight is per-block and deliberately not part of one.
  */
 export interface TextStyle {
   id: StyleId;
@@ -22,10 +23,12 @@ export interface TextStyle {
   color?: BlockColor;
   /** Unitless multiple. Absent = the variant's leading. Clamped by clampLineHeight. */
   lineHeight?: number;
+  /** Absent = left, as on TextComponent. */
+  align?: TextAlign;
 }
 
 /** @generated — The fields a style carries besides its identity. */
 export type StyleTypography = Pick<
   TextStyle,
-  "font" | "fontSize" | "color" | "lineHeight"
+  "font" | "fontSize" | "color" | "lineHeight" | "align"
 >;

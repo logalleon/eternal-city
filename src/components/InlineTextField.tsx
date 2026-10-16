@@ -1,8 +1,21 @@
-import { FC, useContext, useState } from "react";
+import { FC, KeyboardEvent, useContext, useState } from "react";
 import TextField from "@mui/material/TextField";
 import { TextBlock } from "../types";
 import { DocumentContext } from "../store/Document";
 import { leafSx, leafStyle, typographyOf } from "./blockStyle";
+
+/**
+ * @generated
+ * Tab is a character here, not a focus move: the browser default would blur
+ * the field, and blur saves and closes the editor. Inserted through the input
+ * (execCommand) rather than by writing `value` — that keeps the native undo
+ * stack working and fires the change event the draft already follows. Renders
+ * as a real tab in both field and leaf, which share leafSx's `pre-wrap`.
+ */
+const insertTab = (e: KeyboardEvent<HTMLDivElement>) => {
+  e.preventDefault();
+  document.execCommand("insertText", false, "\t");
+};
 
 /**
  * @generated
@@ -56,18 +69,19 @@ export const InlineTextField: FC<{
           onSave(draft);
         }
         if (e.key === "Escape") onCancel();
+        if (e.key === "Tab") insertTab(e);
       }}
       sx={(theme) => ({
         mb: keepMargin ? style.mb : 0,
         "& .MuiInputBase-root": {
           ...theme.typography[style.variant],
-          ...leafSx(style, { ...typography, align: component.align }),
+          ...leafSx(style, typography),
           padding: 0,
         },
         "& .MuiInputBase-input": {
           padding: 0,
-          ...(component.align !== undefined
-            ? { textAlign: component.align }
+          ...(typography.align !== undefined
+            ? { textAlign: typography.align }
             : {}),
         },
       })}

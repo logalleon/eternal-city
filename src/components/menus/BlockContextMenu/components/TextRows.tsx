@@ -23,7 +23,7 @@ import { ControlRow } from "./ControlRow";
  *
  * `typography` is the block's resolved face/size/ink — its style's when it
  * has one — so the rows show what is on the page, not the inert copies the
- * block carries while linked. Font, Size and Line height go through
+ * block carries while linked. Font, Size, Line height and Align go through
  * `updateTypography`, which redefines the style when linked; the Font row
  * says so.
  */
@@ -31,7 +31,6 @@ export const TextRows: FC<{
   text: TextBlock;
   typography: StyleTypography;
   styleName?: string;
-  update: (changes: Partial<TextBlock>) => void;
   updateTypography: (changes: Partial<StyleTypography>) => void;
   onEdit?: () => void;
   onOpenStyle: (anchor: HTMLElement) => void;
@@ -41,7 +40,6 @@ export const TextRows: FC<{
   text,
   typography,
   styleName,
-  update,
   updateTypography,
   onEdit,
   onOpenStyle,
@@ -100,7 +98,10 @@ export const TextRows: FC<{
       <ChevronRight fontSize="small" sx={{ ml: 1 }} />
     </MenuItem>
     <ControlRow label="Align">
-      <AlignToggle value={text.align} onChange={(align) => update({ align })} />
+      <AlignToggle
+        value={typography.align}
+        onChange={(align) => updateTypography({ align })}
+      />
     </ControlRow>
     <Divider />
   </>

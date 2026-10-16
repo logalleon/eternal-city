@@ -18,7 +18,7 @@ import {
   tableColumns,
   tableRows,
 } from "../../../../types";
-import { resizeCells } from "../../../../utils";
+import { resizeCells, resizeColumnWidths } from "../../../../utils";
 import { CountInput } from "../../CountInput";
 import { FontSizeInput } from "../../FontSizeInput";
 import { PxInput } from "../../PxInput";
@@ -56,7 +56,12 @@ export const TableRows: FC<{
           min={MIN_TABLE_COLUMNS}
           max={MAX_TABLE_COLUMNS}
           label="Columns"
-          onCommit={(next) => update({ cells: resizeCells(cells, rows, next) })}
+          onCommit={(next) =>
+            update({
+              cells: resizeCells(cells, rows, next),
+              columnWidths: resizeColumnWidths(table.columnWidths, next),
+            })
+          }
         />
       </ControlRow>
       <MenuItem onClick={(e) => onOpenFont(e.currentTarget)}>

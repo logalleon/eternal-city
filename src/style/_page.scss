@@ -124,9 +124,10 @@
     left: 0;
     bottom: 0;
     font-size: 11px;
-    color: var(--ink);
-    background: var(--paper);
-    border: 1px solid var(--hairline);
+    // @generated — editor colors, not page tokens: this badge is chrome.
+    color: var(--chrome-ink);
+    background: var(--chrome-paper);
+    border: 1px solid var(--chrome-ink);
     padding: 0 4px;
     white-space: nowrap;
   }
@@ -170,14 +171,50 @@
 // in as custom properties set inline by the leaf, like --divider-padding.
 // Positioned with z-index 1 for the divider's reason: the insert zones reach
 // 8px into the first and last rows, and this lets the cells take the pointer
-// inside their own box while staying under every reserved layer.
-.table {
+// inside their own box while staying under every reserved layer. That box is
+// the wrapper, which also gives the column bars their positioning context.
+.table-block {
   position: relative;
   z-index: 1;
-  width: 100%;
-  table-layout: fixed; // Equal columns; there are no per-column widths.
   margin-bottom: 8px; // TEXT_STYLE.mb, by hand like the tokens.
   break-inside: avoid;
+
+  // The grab strip over one interior column bar (see ColumnBars). Edit-mode
+  // chrome: sized against the zoom so it stays a constant target on screen,
+  // and never rendered in view or print.
+  &__bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: calc(9px / var(--view-scale, 1));
+    transform: translateX(-50%);
+    cursor: col-resize;
+    touch-action: none;
+    outline: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: calc(2px / var(--view-scale, 1));
+      transform: translateX(-50%);
+      background: var(--chrome-ink);
+      opacity: 0;
+    }
+
+    &:hover::after,
+    &:focus-visible::after,
+    &.is-dragging::after {
+      opacity: 1;
+    }
+  }
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed; // Columns come from the colgroup alone, never content.
   font-family: var(--table-font);
   font-size: var(--table-font-size);
   line-height: 1.4; // TEXT_STYLE.lineHeight.
@@ -227,7 +264,7 @@
   // Edit-mode chrome only — never present in view or print. Divided by the
   // zoom like Editable's outline: it's chrome, not art.
   td.is-editing {
-    outline: calc(1px / var(--view-scale, 1)) dotted var(--accent);
+    outline: calc(1px / var(--view-scale, 1)) dotted var(--chrome-ink);
     outline-offset: -1px;
   }
 }
@@ -328,8 +365,9 @@
   bottom: calc(-0.5 * var(--handle-size));
   width: var(--handle-size);
   height: var(--handle-size);
-  background: var(--paper);
-  border: 1px solid var(--hairline);
+  // @generated — editor colors: the handle is chrome overlaid on the art.
+  background: var(--chrome-paper);
+  border: 1px solid var(--chrome-ink);
   cursor: nwse-resize;
 }
 
@@ -344,7 +382,7 @@
   }
 
   &.is-selected {
-    outline: 1px dashed var(--accent);
+    outline: 1px dashed var(--chrome-ink);
     outline-offset: 2px;
     cursor: grab;
     user-select: none;
@@ -401,9 +439,10 @@
 }
 
 // Cover slots read as words, not numbers, so this inherits the body face.
+// It sits on the desk, not the page, so it takes the editor's ink.
 .page-label {
   font-size: 14px;
-  color: var(--ink);
+  color: var(--chrome-ink);
 }
 
 // Inline insertion point rendered above the first block and after each block.
@@ -436,7 +475,7 @@
     left: 0;
     right: 0;
     height: 1px;
-    background: var(--accent);
+    background: var(--chrome-ink);
     opacity: 0;
     transition: opacity 0.1s ease;
   }
@@ -444,9 +483,10 @@
   &__btn {
     opacity: 0;
     transition: opacity 0.1s ease;
-    background: var(--paper);
+    background: var(--chrome-paper);
     z-index: 1;
-    color: var(--accent) !important;
+    // !important beats the MUI button color; the token keeps it the editor's.
+    color: var(--chrome-ink) !important;
   }
 
   // `.is-open` keeps the affordance up while its menu is open, since the

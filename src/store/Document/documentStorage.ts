@@ -17,6 +17,7 @@ import {
   Page,
   PageComponent,
   PageSize,
+  repairColumnWidths,
   StyleId,
   tableColumns,
   tableRows,
@@ -114,7 +115,7 @@ const validFavoriteFonts = (value: unknown): value is BlockFont[] =>
  */
 const repairStyle = (value: unknown): TextStyle | null => {
   if (!isRecord(value)) return null;
-  const { id, name, font, fontSize, color, lineHeight } = value;
+  const { id, name, font, fontSize, color, lineHeight, align } = value;
   if (typeof id !== "string" || typeof name !== "string") return null;
   if (name.trim() === "") return null;
   const size = clampedPx(fontSize, clampFontSize);
@@ -126,6 +127,7 @@ const repairStyle = (value: unknown): TextStyle | null => {
     ...(size !== undefined ? { fontSize: size } : {}),
     ...(isBlockColor(color) ? { color } : {}),
     ...(leading !== undefined ? { lineHeight: leading } : {}),
+    ...(isTextAlign(align) ? { align } : {}),
   };
 };
 
@@ -244,6 +246,16 @@ const normalize = (pages: Page[], styles: Record<StyleId, TextStyle>): Page[] =>
             cells: resizeCells(
               component.cells,
               clampTableRows(tableRows(component.cells)),
+              clampTableColumns(tableColumns(component.cells))
+            ),
+          }
+        : {}),
+      // @generated — Checked against the clamped column count above, so a
+      // truncated grid drops widths that no longer fit it.
+      ...("columnWidths" in component
+        ? {
+            columnWidths: repairColumnWidths(
+              component.columnWidths,
               clampTableColumns(tableColumns(component.cells))
             ),
           }

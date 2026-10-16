@@ -3,7 +3,6 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import { BlockColor, PICKER_FALLBACK, SWATCHES, colorLabel } from "../../../types";
-import { ACCENT } from "../../../theme";
 
 const SWATCH_SIZE = 22;
 
@@ -20,8 +19,11 @@ const cell = {
   boxSizing: "border-box" as const,
 };
 
+// @generated — same rule as the border: a palette key, so the ring follows
+// the chrome ink instead of announcing itself in oxblood.
 const selectedRing = {
-  outline: `2px solid ${ACCENT}`,
+  outline: "2px solid",
+  outlineColor: "text.primary",
   outlineOffset: 1,
 };
 
@@ -82,7 +84,7 @@ export const ColorOptions: FC<{
         sx={{
           ...cell,
           backgroundColor: "background.paper",
-          backgroundImage: `linear-gradient(to top right, transparent calc(50% - 1px), ${ACCENT} calc(50% - 1px), ${ACCENT} calc(50% + 1px), transparent calc(50% + 1px))`,
+          backgroundImage: `linear-gradient(to top right, transparent calc(50% - 1px), var(--chrome-ink) calc(50% - 1px), var(--chrome-ink) calc(50% + 1px), transparent calc(50% + 1px))`,
           ...(value === undefined ? selectedRing : {}),
         }}
       />

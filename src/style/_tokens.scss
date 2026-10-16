@@ -1,6 +1,8 @@
 :root {
   --paper: #ffffff;
   --ink: #111;
+  // @generated — the artifact's accent (zine titles, see ACCENT in theme.ts).
+  // No chrome reads it: everything the editor draws follows --chrome-ink below.
   --accent: #8c2f2f; // oxblood
   --hairline: #777;
 
@@ -12,7 +14,9 @@
   // Print guides. Screen-only, so they sit outside the theme palette.
   --guide-bleed: #c1440e;
   --guide-safe: #2f5d8c;
-  --guide-fold: #8c2f2f; // accent — the fold is structural, not a trim warning
+  // @generated — the editor's ink, not a fixed hue: guides are authoring
+  // chrome, and the fold is structural, not a trim warning.
+  --guide-fold: var(--chrome-ink);
 
   // Screen-only view scaling. Overridden per document by Document.tsx.
   --view-scale: 1;

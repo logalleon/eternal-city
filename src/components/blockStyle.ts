@@ -11,7 +11,7 @@ import {
   TitleType,
   fontStack,
 } from "../types";
-import { ACCENT, INK, INK_SECONDARY } from "../theme";
+import { INK, INK_SECONDARY } from "../theme";
 
 /**
  * @generated
@@ -51,7 +51,7 @@ export const TITLE_STYLE: Record<TitleType, LeafStyle> = {
   [TitleType.ZineTitle]: {
     variant: "h3",
     fontWeight: 700,
-    color: ACCENT,
+    color: INK,
     lineHeight: 1.15,
     mb: 0.5,
   },
@@ -65,7 +65,7 @@ export const TITLE_STYLE: Record<TitleType, LeafStyle> = {
   [TitleType.SectionTitle]: {
     variant: "h5",
     fontWeight: 700,
-    color: ACCENT,
+    color: INK,
     lineHeight: 1.15,
     mb: 0.5,
   },
@@ -106,20 +106,20 @@ export const leafStyle = (component: TextBlock): LeafStyle => {
 };
 
 /**
- * @generated — The face, size and ink a text block renders with: its linked
+ * @generated — The face, size, ink and alignment a text block renders with: its linked
  * style's when it has one, its own otherwise. A dangling id (not in the map)
  * falls back to the block's own fields, which are what the style stamped on
- * link. Highlight and align are never a style's and stay on the block. Fed to
+ * link. Highlight is never a style's and stays on the block. Fed to
  * leafSx by every text render path, so the leaf and the inline field agree.
  */
 export const typographyOf = (
   component: TextBlock,
-  styles: Record<StyleId, TextStyle>
+  styles: Record<StyleId, TextStyle>,
 ): StyleTypography => {
   const style =
     component.styleId === undefined ? undefined : styles[component.styleId];
-  const { font, fontSize, color, lineHeight } = style ?? component;
-  return { font, fontSize, color, lineHeight };
+  const { font, fontSize, color, lineHeight, align } = style ?? component;
+  return { font, fontSize, color, lineHeight, align };
 };
 
 /**
@@ -135,7 +135,7 @@ export const leafSx = (
     align?: TextAlign;
     /** Unitless multiple; absent = the leaf's own leading. */
     lineHeight?: number;
-  }
+  },
 ): CSSObject => ({
   fontFamily: fontStack(overrides.font),
   color: overrides.color ?? style.color,

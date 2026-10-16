@@ -20,12 +20,13 @@ import type { DocumentState } from "./DocumentReducer";
 /** @generated — The block's own typography, as a style would store it. */
 const typographyOfBlock = (component: PageComponent): StyleTypography => {
   if (!isTextBlock(component)) return {};
-  const { font, fontSize, color, lineHeight } = component;
+  const { font, fontSize, color, lineHeight, align } = component;
   return {
     ...(font !== undefined ? { font } : {}),
     ...(fontSize !== undefined ? { fontSize } : {}),
     ...(color !== undefined ? { color } : {}),
     ...(lineHeight !== undefined ? { lineHeight } : {}),
+    ...(align !== undefined ? { align } : {}),
   };
 };
 
@@ -37,6 +38,7 @@ const stamp = (component: PageComponent, style: TextStyle): PageComponent =>
     fontSize: style.fontSize,
     color: style.color,
     lineHeight: style.lineHeight,
+    align: style.align,
   } as PageComponent);
 
 const mapComponent = (

@@ -60,11 +60,14 @@
   }
 
   // Belt and braces: the print provider should keep these from rendering at
-  // all, but output must not depend on that.
+  // all, but output must not depend on that. The reflow measurer sits outside
+  // .app-body, so it is named here too — it is invisible and off-canvas, but
+  // output must not depend on that either.
   .page-guides,
   .spread-guides,
   .page-footer,
-  .page-rail {
+  .page-rail,
+  .reflow-measurer {
     display: none;
   }
 

@@ -3,7 +3,7 @@ import { BlockColor } from "./color";
 import { DividerStyle } from "./divider";
 import { BlockFont } from "./font";
 import { StyleId } from "./style";
-import { TableCells } from "./table";
+import { TableCells, TableColumnWidths } from "./table";
 
 export enum ComponentType {
   Title = "Title",
@@ -170,6 +170,8 @@ export interface Table extends BaseComponent {
   componentType: ComponentType.Table;
   /** Rectangular, at least 1×1. Rows and columns are derived from it. */
   cells: TableCells;
+  /** Shares summing to 1, one per column. Absent = equal columns. */
+  columnWidths?: TableColumnWidths;
   /** Stamped from `newBlockFont` at insert. Absent = Souvenir. */
   font?: BlockFont;
   /** px. Absent = DEFAULT_TABLE_FONT_SIZE. Clamped like TextComponent's. */

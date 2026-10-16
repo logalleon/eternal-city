@@ -15,9 +15,8 @@ import { ByLine } from "./ByLine";
  */
 export const TextLeaf: FC<{ component: TextBlock }> = ({ component }) => {
   const { styles } = useContext(DocumentContext);
-  const { font, fontSize, color, lineHeight } = typographyOf(component, styles);
-  const { highlight, align, text } = component;
-  const overrides = { font, fontSize, color, lineHeight, highlight, align };
+  const { highlight, text } = component;
+  const overrides = { ...typographyOf(component, styles), highlight };
 
   switch (component.componentType) {
     case ComponentType.Title:

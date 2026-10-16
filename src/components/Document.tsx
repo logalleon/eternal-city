@@ -6,6 +6,7 @@ import {
   UserInterfaceState,
 } from "../store/UserInterface";
 import { Spread } from "./Spread";
+import { OverflowNotice } from "./reflow";
 import { useViewScale } from "./useViewScale";
 
 export const Document = () => {
@@ -28,6 +29,8 @@ export const Document = () => {
           <Spread key={spread[0].id} pages={spread} />
         ))}
       </div>
+      {/* Outside the canvas so it renders unscaled — it is chrome, not art. */}
+      <OverflowNotice />
     </div>
   );
 };

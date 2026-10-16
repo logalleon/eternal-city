@@ -3,9 +3,10 @@ import { Font, fontStack } from "./types";
 import type { EditorColors } from "./store/UserInterface/UserInterfaceReducer";
 
 /**
- * Minimal print-zine theme: black-on-white "paper" with a single oxblood accent.
- * Special Elite (typewriter) carries the app chrome; the document's reading
- * face is per-block, defaulting to Souvenir (see types/font.ts).
+ * Minimal print-zine theme: black-on-white "paper" with a single oxblood
+ * accent that belongs to the artifact alone. Special Elite (typewriter)
+ * carries the app chrome; the document's reading face is per-block,
+ * defaulting to Souvenir (see types/font.ts).
  */
 
 /**
@@ -15,12 +16,10 @@ import type { EditorColors } from "./store/UserInterface/UserInterfaceReducer";
  */
 export const APP_FONT = fontStack(Font.SpecialElite);
 
-export const INK = "#111";
-/** The page's quieter ink (bylines). MUI's light-mode secondary, pinned so the
- * artifact never follows the editor's ink. */
+export const INK = "#000";
 export const INK_SECONDARY = "rgba(0, 0, 0, 0.6)";
 export const PAPER = "#ffffff";
-export const ACCENT = "#8c2f2f"; // oxblood
+export const ACCENT = "#8c2f2f"; // oxblood — the artifact's accent, never chrome
 
 /**
  * @generated
@@ -38,78 +37,80 @@ const hoverable = {
 /**
  * @generated
  * The chrome theme for a given ink and paper. INK and PAPER above stay the
- * defaults for blocks (see blockStyle) — this only recolors the app itself,
- * which is why the accent is not a parameter: it is the one color the chrome
- * and the artifact share.
+ * defaults for blocks (see blockStyle) — this only recolors the app itself.
+ * Primary follows the ink too, so anything MUI paints primary — selected
+ * menu items, focus states — reads as the editor's color, not oxblood; the
+ * accent is the one color reserved for the artifact.
  */
 export const createChromeTheme = ({ ink = INK, paper = PAPER }: EditorColors) =>
   createTheme({
-  palette: {
-    mode: "light",
-    primary: { main: ACCENT },
-    background: { default: paper, paper },
-    text: { primary: ink },
-    divider: ink,
-  },
-  shape: { borderRadius: 0 },
-  typography: {
-    fontFamily: APP_FONT,
-    button: {
+    palette: {
+      mode: "light",
+      // @generated — follows the editor's ink; see the comment above.
+      primary: { main: ink },
+      background: { default: paper, paper },
+      text: { primary: ink },
+      divider: ink,
+    },
+    shape: { borderRadius: 0 },
+    typography: {
       fontFamily: APP_FONT,
-      fontSize: 12,
-      textTransform: "none",
-      letterSpacing: "0.02em",
-    },
-  },
-  components: {
-    MuiPaper: {
-      defaultProps: { elevation: 0 },
-      styleOverrides: { root: { backgroundImage: "none" } },
-    },
-    MuiAppBar: {
-      defaultProps: { elevation: 0, color: "inherit" },
-      styleOverrides: {
-        root: {
-          backgroundColor: paper,
-          borderBottom: `1px solid ${ink}`,
-        },
+      button: {
+        fontFamily: APP_FONT,
+        fontSize: 12,
+        textTransform: "none",
+        letterSpacing: "0.02em",
       },
     },
-    MuiButton: {
-      defaultProps: { disableElevation: true },
-      styleOverrides: {
-        root: { minHeight: 32, ...hoverable },
-        outlined: {
-          borderColor: ink,
-          color: ink,
-          "&:hover": { borderColor: ink, background: "none" },
-        },
+    components: {
+      MuiPaper: {
+        defaultProps: { elevation: 0 },
+        styleOverrides: { root: { backgroundImage: "none" } },
       },
-    },
-    MuiToggleButton: {
-      styleOverrides: {
-        root: {
-          fontFamily: APP_FONT,
-          fontSize: 12,
-          textTransform: "none",
-          color: ink,
-          borderColor: ink,
-          ...hoverable,
-          "&.Mui-selected": {
-            color: paper,
-            backgroundColor: ink,
-            "&:hover": { backgroundColor: ink },
+      MuiAppBar: {
+        defaultProps: { elevation: 0, color: "inherit" },
+        styleOverrides: {
+          root: {
+            backgroundColor: paper,
+            borderBottom: `1px solid ${ink}`,
           },
         },
       },
-    },
-    MuiIconButton: {
-      styleOverrides: {
-        root: { color: ink, ...hoverable },
+      MuiButton: {
+        defaultProps: { disableElevation: true },
+        styleOverrides: {
+          root: { minHeight: 32, ...hoverable },
+          outlined: {
+            borderColor: ink,
+            color: ink,
+            "&:hover": { borderColor: ink, background: "none" },
+          },
+        },
+      },
+      MuiToggleButton: {
+        styleOverrides: {
+          root: {
+            fontFamily: APP_FONT,
+            fontSize: 12,
+            textTransform: "none",
+            color: ink,
+            borderColor: ink,
+            ...hoverable,
+            "&.Mui-selected": {
+              color: paper,
+              backgroundColor: ink,
+              "&:hover": { backgroundColor: ink },
+            },
+          },
+        },
+      },
+      MuiIconButton: {
+        styleOverrides: {
+          root: { color: ink, ...hoverable },
+        },
       },
     },
-  },
-});
+  });
 
 /** The default chrome, for anything that needs a theme outside ChromeTheme. */
 export const theme = createChromeTheme({});

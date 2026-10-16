@@ -9,6 +9,7 @@ import { Mode, UserInterfaceContext } from "../store/UserInterface";
 import { FlowComponent, isTextBlock } from "../types";
 import { pxToInches } from "../utils";
 import { InlineTextField } from "./InlineTextField";
+import { useEditHotkey } from "./useEditHotkey";
 import { BlockContextMenu, MenuPosition } from "./menus/BlockContextMenu";
 
 /**
@@ -24,9 +25,15 @@ import { BlockContextMenu, MenuPosition } from "./menus/BlockContextMenu";
  */
 export const Editable: FC<{
   pageId: string;
+  /**
+   * @generated — Where reflow is showing the block, when that differs from
+   * the page that owns it. Only the make-absolute gesture reads it: the
+   * block pins to the page the author is looking at.
+   */
+  displayPageId?: string;
   component: FlowComponent;
   children: ReactNode;
-}> = ({ pageId, component, children }) => {
+}> = ({ pageId, displayPageId, component, children }) => {
   const { mode } = useContext(UserInterfaceContext);
   const dispatch = useContext(DocumentDispatchContext);
   const ref = useRef<HTMLDivElement>(null);
@@ -45,6 +52,10 @@ export const Editable: FC<{
       type: DocumentActionTypes.UPDATE_COMPONENT,
       payload: { pageId, componentId: component.id, changes: { editing } },
     });
+
+  const hotkey = useEditHotkey(ref, editable && isTextBlock(component), () =>
+    setEditing(true),
+  );
 
   const save = (text: string) =>
     dispatch({
@@ -80,6 +91,10 @@ export const Editable: FC<{
       payload: {
         pageId,
         componentId: component.id,
+        // The position is measured against the page the block is displayed
+        // on, so that is the page it must pin to — reflow may have carried it
+        // forward of its owner.
+        targetPageId: displayPageId ?? pageId,
         position: {
           x: Math.max(0, pxToInches(rect.left - frameRect.left)),
           y: Math.max(0, pxToInches(rect.top - frameRect.top)),
@@ -105,15 +120,18 @@ export const Editable: FC<{
       // Double-click opens the same menu rather than editing outright: "Edit
       // text" is its first item, and the trackpad crowd has no right button.
       onDoubleClick={editable ? openMenu : undefined}
+      // Hover + "e" edits a text block directly (useEditHotkey).
+      {...hotkey}
       sx={{
         position: "relative",
         // Double-click is a gesture here, not a word selection. View mode
         // keeps the text selectable — it's the reading copy.
         userSelect: editable ? "none" : undefined,
         // Dotted, so it can't be mistaken for the page's solid trim edge.
-        // Divided by the zoom like the resize handle: it's chrome, not art.
+        // Divided by the zoom like the resize handle: it's chrome, not art,
+        // so it follows the editor's ink, never the page's.
         ...(menuPosition && {
-          outline: "calc(1px / var(--view-scale, 1)) dotted var(--accent)",
+          outline: "calc(1px / var(--view-scale, 1)) dotted var(--chrome-ink)",
           outlineOffset: "calc(2px / var(--view-scale, 1))",
         }),
       }}

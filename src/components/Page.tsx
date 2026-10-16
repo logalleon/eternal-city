@@ -9,6 +9,8 @@ import {
   pageLabel,
   withPreview,
 } from "../types";
+import { DocumentContext } from "../store/Document";
+import { ReflowContext, StreamEntry, insertionBefore } from "./reflow";
 import { AddMenu } from "./menus";
 import { Block } from "./Block";
 import { AbsoluteBlock } from "./AbsoluteBlock";
@@ -47,15 +49,42 @@ export const Page: FC<{
   onPreview: (preview: GesturePreview | null) => void;
 }> = ({ page, side, facing, preview, onPreview }) => {
   const ui = useContext<UserInterfaceState>(UserInterfaceContext);
+  const { layout, index } = useContext(ReflowContext);
+  const { pages } = useContext(DocumentContext);
   const { id, number, components } = page;
   const { columns, mode, showBleed } = ui;
   const editing = mode === Mode.EditingMode;
   // Absolute objects stay in `components` but leave the flow — they render
   // into their own layer and lose their insert zones. Images are always
   // absolute, so only text blocks and dividers ever reach the flow.
-  const flow = components.filter(
+  const own = components.filter(
     (component): component is FlowComponent => !isAbsolute(component),
   );
+  // @generated — What this page displays: the reflow layout's assignment when
+  // it has one (interiors), this page's own blocks otherwise (covers, or
+  // before the first measure). Ids resolve through the live index so a
+  // measure that trails the document by a beat never shows stale content, and
+  // own blocks the layout hasn't met yet render in place until it catches up.
+  const placedIds = layout?.pages[id];
+  const flow: StreamEntry[] = placedIds
+    ? placedIds
+        .map((componentId) => index.get(componentId))
+        .filter(
+          (entry): entry is StreamEntry =>
+            entry !== undefined && !isAbsolute(entry.component),
+        )
+        .concat(
+          own
+            .filter((component) => !layout.placed.has(component.id))
+            .map((component) => ({ ownerPageId: id, component })),
+        )
+    : own.map((component) => ({ ownerPageId: id, component }));
+  // @generated — The top insert zone means "before the first displayed
+  // block", which for a page opening with carried-in content is a slot on the
+  // *owner* page — top of this page's array would land after everything
+  // carried in.
+  const topInsert = (flow.length > 0 &&
+    insertionBefore(pages, flow[0].component.id)) || { pageId: id };
   const absoluteObjects = components.filter(isAbsolute);
   // Which of this page's trim edges is the fold. From the slot, not from
   // `side`, which collapses to Solo in stacked view — the cross-fold halves
@@ -83,12 +112,27 @@ export const Page: FC<{
           without the footer, and without becoming multi-column flow content. */}
       <div className="page-frame">
         <div className={`page columns-${columns} ${SIDE_CLASS[side]}`}>
-          {editing && <AddMenu pageId={id} />}
-          {flow.map((component) => (
+          {editing && (
+            <AddMenu
+              pageId={topInsert.pageId}
+              afterComponentId={topInsert.afterComponentId}
+            />
+          )}
+          {/* Dispatches target the owner page, where the block's data lives;
+              `displayPageId` is only for the one gesture that cares where the
+              block is *shown* — making it absolute pins it to this page. */}
+          {flow.map(({ ownerPageId, component }) => (
             <Fragment key={component.id}>
-              <Block pageId={id} component={component} />
+              <Block
+                pageId={ownerPageId}
+                displayPageId={id}
+                component={component}
+              />
               {editing && (
-                <AddMenu pageId={id} afterComponentId={component.id} />
+                <AddMenu
+                  pageId={ownerPageId}
+                  afterComponentId={component.id}
+                />
               )}
             </Fragment>
           ))}
