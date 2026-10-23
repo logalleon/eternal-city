@@ -44,3 +44,19 @@ export const sheetWidth = (pageWidth: string): string => {
   const [, value, unit] = match;
   return `${2 * parseFloat(value)}${unit}`;
 };
+
+/**
+ * @generated
+ * The page printed on the other side of this one's leaf — the half-sheet it
+ * shares paper with. In reading order a leaf's front is an odd page and its
+ * back the even page after it: (1,2) (3,4) … Slot order is reading order
+ * rotated by one (the back cover is reading page `total` but slot 1), so
+ * convert, pair off, and convert back.
+ */
+export const overleaf = (pages: Page[], number: number): Page | undefined => {
+  const total = pages.length;
+  if (total === 0) return undefined;
+  const reading = number === 1 ? total : number - 1;
+  const mate = reading % 2 === 1 ? reading + 1 : reading - 1;
+  return pages[mate % total];
+};

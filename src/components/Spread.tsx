@@ -13,6 +13,9 @@ import {
 const SPREAD_CLASS: Record<PageView, string> = {
   [PageView.Single]: "spread--stacked",
   [PageView.SideBySide]: "spread--side-by-side",
+  // @generated — Never rendered: Document swaps in SheetView for this view.
+  // Here only so the lookup stays total.
+  [PageView.Sheet]: "spread--side-by-side",
 };
 
 /** Slot 1 of a spread faces left, slot 2 faces right. Stacked has no gutter. */
@@ -39,7 +42,7 @@ export const Spread: FC<{ pages: PageType[] }> = ({ pages }) => {
     UserInterfaceContext,
   );
   const { pageSize } = useContext(DocumentContext);
-  const sideBySide = pageView === PageView.SideBySide;
+  const sideBySide = pageView !== PageView.Single;
   const [preview, setPreview] = useState<GesturePreview | null>(null);
 
   // Geometry is published once per spread rather than once per page, so both

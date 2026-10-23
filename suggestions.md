@@ -107,3 +107,49 @@ VerticalSplit (2 col), ViewColumn (3 col), Article (single), MenuBook (spread).
 - Override MUI's implicit Chip delete icon in `ObjectViewer` via `deleteIcon`.
 - Icons are maybe a third of a hand-made feel; a hand-lettered label font and rough
   borders on menus/paper would carry the rest.
+
+## Finish line and UI identity (2026-10-22)
+
+State of the repo at time of writing: undo/redo, versioned file save with dirty
+check and close guard, print stylesheet, and booklet imposition are all built.
+CLAUDE.md and AGENTS.md still list several of these as pending and need updating.
+
+### Finish line (ordered by author impact; S/M/L = effort)
+
+1. **Flow-block reordering (M).** Move up/down and move-to-page in the context
+   menu. One reducer action; `ObjectViewer` already drag-reorders absolutes.
+2. **Page content swapping (M).** A swap-slots action — keeps covers pinned and
+   sheet math intact without per-page delete.
+3. **Update CLAUDE.md / AGENTS.md (S).** Roadmap items 5–7 are done.
+4. **Crash recovery (S).** Timed snapshot under a separate localStorage key,
+   offered back on launch. Does not change the manual-save model.
+5. **First-run hint (S).** A pencilled note on the empty cover: "right-click to
+   add a title."
+6. **Shortcuts (S).** Mode toggle, spread toggle, zoom. Only edit, undo, and
+   file commands have keys today.
+7. **Gutter allowance on the safe-area guide (S).**
+
+### UI identity — leaning on the physical artifact
+
+Top three, chosen 2026-10-22 to implement: Sheet view, Photocopy preview, Show-through.
+
+- **Sheet view (M).** Third `PageView` beside Single and Spread: each physical
+  sheet, front and back, as it leaves the printer. `impose()` and the off-screen
+  `PrintDocument` already exist.
+- **Photocopy preview (S).** Screen-only toggle: grayscale, high contrast, toner
+  grain, slight skew. CSS/SVG filters, UI state. "What will this look like off
+  the copier."
+- **Show-through (M).** Faintly render the page printed on the back of the same
+  sheet face, mirrored, beneath the current page. Align front/back, spot heavy
+  ink on thin paper. Partner lookup comes from the imposition math.
+- **Paste-up drag ghost (S, after reordering).** Torn paper strip with a tape
+  corner as the drag preview.
+- **Non-printing sticky notes (M).** A block type that travels with the document
+  but never prints. Marker font, yellow square.
+- **Physical rulers (M).** Inch and millimetre rules along the page edges.
+- **Rough chrome (S each).** Hand-drawn icons (above), hand-lettered face for
+  menu labels only, wobbly borders via SVG border-image, pressed toggles that
+  read as a rubber-stamp impression.
+- **Copy-shop slip (S).** On booklet export, emit a one-page instruction sheet:
+  paper size, duplex short-edge, sheet count, fold. Hint text already exists in
+  `ExportMenu`.

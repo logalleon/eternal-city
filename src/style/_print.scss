@@ -13,23 +13,8 @@
   left: -10000px;
 }
 
-// A sheet face for the booklet: two pages butted at the fold on landscape
-// paper, exactly --spread-width by --page-height. Each half clips to its own
-// page box — the paper is the trim, so nothing is lost — which keeps an
-// object's overhang off the *sheet* neighbor. Its reading neighbor draws the
-// overhang itself, through its cross-fold layer, on whatever face it lands.
-.print-face {
-  display: flex;
-  flex-direction: row;
-  width: var(--spread-width);
-  height: var(--page-height);
-
-  &__half {
-    width: var(--page-width);
-    height: var(--page-height);
-    overflow: hidden;
-  }
-}
+// The booklet's sheet face is .sheet-face in _sheet.scss, shared with the
+// on-screen sheet view.
 
 @media print {
   // The desk color is screen-only. Electron prints backgrounds, so a dark
@@ -67,6 +52,7 @@
   .spread-guides,
   .page-footer,
   .page-rail,
+  .page-showthrough,
   .reflow-measurer {
     display: none;
   }

@@ -18,6 +18,7 @@ import { CrossFoldBlock } from "./CrossFoldBlock";
 import { ObjectViewer } from "./ObjectViewer";
 import { PageFolio } from "./PageFolio";
 import { PageGuides } from "./PageGuides";
+import { ShowThrough } from "./ShowThrough";
 import {
   Mode,
   UserInterfaceContext,
@@ -53,7 +54,7 @@ export const Page: FC<{
   const { layout, index } = useContext(ReflowContext);
   const { pages, columns, firstPageNumber } = useContext(DocumentContext);
   const { id, number, components, paper } = page;
-  const { mode, showBleed } = ui;
+  const { mode, showBleed, showThrough } = ui;
   const editing = mode === Mode.EditingMode;
   // Absolute objects stay in `components` but leave the flow — they render
   // into their own layer and lose their insert zones. Images are always
@@ -112,6 +113,9 @@ export const Page: FC<{
       {/* Positioned frame so the guides can anchor to the page box alone,
           without the footer, and without becoming multi-column flow content. */}
       <div className="page-frame" style={{ backgroundColor: paper }}>
+        {/* @generated — First, so it paints under every reserved layer; the
+            multiply blend (see _proof.scss) keeps it under the flow text too. */}
+        {showThrough && <ShowThrough number={number} />}
         <div className={`page columns-${columns} ${SIDE_CLASS[side]}`}>
           {editing && (
             <AddMenu

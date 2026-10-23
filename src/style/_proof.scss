@@ -1,0 +1,78 @@
+// Proofing views. Screen-only UI state: none of this prints — the print twin
+// forces both flags off, and its root sits outside .document-canvas.
+
+// Photocopy: the zine as it comes off a copier. Grayscale, crunched contrast,
+// toner grain, and a hair of skew. The filter sits on .page-frame so the paper
+// fill — colored stock copies gray too — and every layer inside come along,
+// including a show-through ghost.
+//
+// A filter makes the frame a stacking context, which _spread.scss warns
+// against: an object's own overhang across the gutter now paints under the
+// facing page's paper. The facing page's cross-fold half draws that same
+// overhang on its own frame, so the pixels match; only the overhanging resize
+// handle goes behind. A proof view can live with that.
+.document-canvas--photocopy {
+  .page-frame {
+    filter: grayscale(1) contrast(1.4) brightness(1.04);
+  }
+
+  // Toner: sparse hard dots and a faint scan shadow, multiplied over the page.
+  // Reserved layer 2 — over the art, under the guides at 4 — and last in DOM,
+  // so above the absolute objects that share the layer. The dots come from
+  // fractal noise with its alpha pushed through a steep ramp: only the
+  // brightest grains survive, which reads as dust rather than film grain.
+  .page-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background-image:
+      linear-gradient(100deg, transparent 70%, rgba(0, 0, 0, 0.07)),
+      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='t'><feTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 5 -3'/></filter><rect width='240' height='240' filter='url(%23t)'/></svg>");
+    background-size: auto, 240px 240px;
+    mix-blend-mode: multiply;
+    opacity: 0.5;
+  }
+
+  // The crooked copy. Alternating so a stack of spreads doesn't lean as one.
+  .spread,
+  .sheet {
+    transform: rotate(-0.25deg);
+
+    &:nth-child(even) {
+      transform: rotate(0.2deg);
+    }
+  }
+}
+
+// Show-through: the overleaf seen through the paper (see ShowThrough). Mirrored
+// about the page box — both pages of a leaf are the same width, so the fold
+// edges line up — and multiplied, so it only ever darkens: ink under ink
+// stays legible, and the ghost's own paper, white or not, vanishes. Positioned
+// with no z-index and first in the frame, it paints over the flow text and
+// under every reserved layer; multiply makes that order invisible.
+.page-showthrough {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(-1);
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  user-select: none;
+
+  // The ghost is ink only: no paper (inline, hence !important), no trim
+  // hairline, no chrome.
+  .page-frame {
+    background: transparent !important;
+  }
+
+  .page {
+    border-color: transparent;
+  }
+
+  .page-footer,
+  .page-rail {
+    display: none;
+  }
+}

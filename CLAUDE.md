@@ -76,6 +76,16 @@ page. Bleed guides follow ownership: a solo page draws its own (`PageGuides`), a
 one rule around the whole spread plus a fold line (`SpreadGuides`), because the pair is continuous
 paper and a trim edge down the middle would be a lie.
 
+The third view, **sheet view**, puts the export on screen: `SheetView` lays out `impose()`'s faces
+as each sheet's front over its back, captioned, and each face is `SheetFace` — the same component
+the booklet print layout renders, so the proof and the output cannot drift. Its halves clip to the
+page box, the one sanctioned exception to invariant 2, because on a sheet the paper is the trim.
+Two proofing aids ride on any view ([src/style/_proof.scss](src/style/_proof.scss)): photocopy is a
+class on the canvas that grays, crunches, grains and skews the frames; show-through (`ShowThrough`)
+renders the overleaf — `overleaf()` in [imposition.ts](src/utils/imposition.ts), the other side of
+the same leaf — mirrored and multiplied under the page, under its own UI provider so it cannot
+recurse.
+
 ### Reflow is derived, never persisted
 
 Flow blocks reflow across interior pages ([src/components/reflow/](src/components/reflow/)).
@@ -103,7 +113,9 @@ what the author sees on screen belongs in `UserInterfaceState`.
 
 - Page size → document. It changes the physical output.
 - Bleed and page-edge guides → UI. They are authoring aids that never print.
-- Single vs. spread view, and zoom → UI. Both only change how the author sees the pages.
+- Single vs. spread vs. sheet view, and zoom → UI. All only change how the author sees the pages.
+- Photocopy and show-through proofs → UI. Authoring aids like the guides; the print twin forces
+  them off.
 - The cover-first slot order and the multiple-of-4 page count → document. They are properties of
   the artifact.
 - Columns → document. They change where the flow breaks, and so what prints.

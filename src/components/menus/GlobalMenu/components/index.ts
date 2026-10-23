@@ -8,4 +8,5 @@ export * from "./PageCountMenu";
 export * from "./PageNumbersMenu";
 export * from "./PageSizeMenu";
 export * from "./PageViewMenu";
+export * from "./ProofMenu";
 export * from "./ZoomMenu";

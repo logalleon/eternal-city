@@ -15,6 +15,7 @@ import {
   PageNumbersMenu,
   PageSizeMenu,
   PageViewMenu,
+  ProofMenu,
   ZoomMenu,
 } from "./components";
 import { Mode, UserInterfaceContext } from "../../../store/UserInterface";
@@ -66,6 +67,8 @@ export const GlobalMenu = () => {
         <ModeMenu />
         <PageViewMenu />
         <ZoomMenu />
+        {/* @generated — Proofing aids, beside the views they dress. */}
+        <ProofMenu />
         <Box sx={{ flexGrow: 1 }} />
         {/* The editor's own look, apart from the page controls: it changes
             nothing about the zine. */}

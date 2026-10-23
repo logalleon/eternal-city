@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
-import { Article, MenuBook } from "@mui/icons-material";
+import { Article, MenuBook, Print } from "@mui/icons-material";
 import {
   PageView,
   UserInterfaceActionTypes,
@@ -34,6 +34,9 @@ export const PageViewMenu = () => {
       </ToggleButton>
       <ToggleButton value={PageView.SideBySide}>
         Spread <MenuBook sx={{ ml: 0.5 }} fontSize="small" />
+      </ToggleButton>
+      <ToggleButton value={PageView.Sheet}>
+        Sheet <Print sx={{ ml: 0.5 }} fontSize="small" />
       </ToggleButton>
     </ToggleButtonGroup>
   );

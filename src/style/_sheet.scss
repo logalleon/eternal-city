@@ -1,0 +1,51 @@
+// One side of one printed sheet (see SheetFace). Shared by the on-screen sheet
+// view and the print booklet, so the two cannot drift. Exactly --spread-width
+// by --page-height: the paper is the trim, and the booklet export's @page rule
+// is this box, no bleed.
+//
+// Each half clips to its own page box. That is the one sanctioned exception to
+// _spread.scss's "no ancestor of .page clips": here the clip is what keeps an
+// object's own overhang off its *sheet* neighbor. Its reading neighbor draws
+// that overhang itself, through its cross-fold layer, on whatever face it
+// lands — which is why a face's two pages still get their slot partner as
+// `facing`.
+.sheet-face {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  width: var(--spread-width);
+  height: var(--page-height);
+
+  &__half {
+    width: var(--page-width);
+    height: var(--page-height);
+    overflow: hidden;
+  }
+
+  // A sheet is a proof, not a desk. The per-page footer (label, paper menu,
+  // object list) would be clipped by the half anyway; the face caption carries
+  // both labels instead. Hidden outright so nothing focusable lingers.
+  .page-footer {
+    display: none;
+  }
+}
+
+// Screen only: a sheet is its front face over its back face, each captioned.
+// Spacing mirrors .spread so the views feel like the same desk.
+.sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: fit-content;
+  margin: 64px auto;
+}
+
+.sheet-caption {
+  display: flex;
+  justify-content: space-between;
+  width: var(--spread-width);
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--chrome-ink);
+}

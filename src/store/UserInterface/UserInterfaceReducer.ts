@@ -10,6 +10,11 @@ export enum PageView {
   Single = "Single",
   /** Facing pages butted at the fold, the way the folded sheet reads. */
   SideBySide = "SideBySide",
+  /**
+   * @generated — Each printed sheet, front face over back, laid out exactly as
+   * the booklet export imposes it. A proof of what leaves the printer.
+   */
+  Sheet = "Sheet",
 }
 
 /**
@@ -46,6 +51,10 @@ export type UserInterfaceState = {
   // Trim/bleed/safe-area overlay. An authoring aid — it never prints, and it
   // is deliberately available in both editing and viewing mode.
   showBleed: boolean;
+  // @generated — Proofing aids, screen-only like the guides and never printed:
+  // the copier look, and the overleaf seen through the paper. See _proof.scss.
+  showPhotocopy: boolean;
+  showThrough: boolean;
   pageView: PageView;
   // Screen-only scaling. The DOM keeps physical units, so print is unaffected.
   zoom: Zoom;
@@ -62,6 +71,8 @@ export type UserInterfaceState = {
 export enum UserInterfaceActionTypes {
   SET_MODE = "SET_MODE",
   SET_BLEED = "SET_BLEED",
+  SET_PHOTOCOPY = "SET_PHOTOCOPY",
+  SET_SHOW_THROUGH = "SET_SHOW_THROUGH",
   SET_PAGE_VIEW = "SET_PAGE_VIEW",
   SET_ZOOM = "SET_ZOOM",
   SET_PRINT_LAYOUT = "SET_PRINT_LAYOUT",
@@ -76,6 +87,14 @@ export type UserInterfaceActions =
     }
   | {
       type: UserInterfaceActionTypes.SET_BLEED;
+      payload: boolean;
+    }
+  | {
+      type: UserInterfaceActionTypes.SET_PHOTOCOPY;
+      payload: boolean;
+    }
+  | {
+      type: UserInterfaceActionTypes.SET_SHOW_THROUGH;
       payload: boolean;
     }
   | {
@@ -105,6 +124,8 @@ export type UserInterfaceActions =
 export const initialUserInterface: UserInterfaceState = {
   mode: Mode.EditingMode,
   showBleed: false,
+  showPhotocopy: false,
+  showThrough: false,
   pageView: PageView.Single,
   zoom: Zoom.Fit,
   printLayout: PrintLayout.Booklet,
@@ -127,6 +148,16 @@ export const UserInterfaceReducer = (
       return {
         ...state,
         showBleed: payload,
+      };
+    case UserInterfaceActionTypes.SET_PHOTOCOPY:
+      return {
+        ...state,
+        showPhotocopy: payload,
+      };
+    case UserInterfaceActionTypes.SET_SHOW_THROUGH:
+      return {
+        ...state,
+        showThrough: payload,
       };
     case UserInterfaceActionTypes.SET_PAGE_VIEW:
       return {
