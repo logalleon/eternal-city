@@ -92,6 +92,7 @@ const COMPONENT_REPAIRS: Repairs<PageComponent, ComponentContext> = {
   // Image
   filter: keepIf(isImageFilter),
   blend: keepIf(isBlendMode),
+  pixelated: keepIf((value) => value === true),
 };
 
 /** @generated — An unparseable paper drops to white, like a block's color. */

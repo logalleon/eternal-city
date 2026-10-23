@@ -67,3 +67,9 @@ export const imageSizeIn = (natural: NaturalSize, scale = 1): NaturalSize => ({
   w: (natural.w / PX_PER_IN) * scale,
   h: (natural.h / PX_PER_IN) * scale,
 });
+
+/**
+ * @generated — Effective print resolution: native pixels per printed inch.
+ * Width and height agree because scale is uniform.
+ */
+export const imagePpi = (scale = 1): number => PX_PER_IN / scale;

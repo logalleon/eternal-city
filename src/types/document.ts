@@ -147,6 +147,12 @@ export interface Image extends BaseComponent {
    * paper fill and flow text sit below `.page-absolute`'s stacking context.
    */
   blend?: BlendMode;
+  /**
+   * @generated — Scale with hard pixel edges (`image-rendering: pixelated`)
+   * instead of smoothing, for low-res dithers and pixel art. `true` or
+   * absent, like `locked`.
+   */
+  pixelated?: true;
 }
 
 /**

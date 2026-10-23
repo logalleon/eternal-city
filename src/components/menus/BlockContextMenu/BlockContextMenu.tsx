@@ -188,6 +188,9 @@ export const BlockContextMenu: FC<{
             image={image}
             onOpenFilter={setFilterAnchor}
             onOpenBlend={setBlendAnchor}
+            onTogglePixelated={() =>
+              update({ pixelated: image.pixelated ? undefined : true })
+            }
           />
         )}
         {!absolute && onMakeAbsolute && (
