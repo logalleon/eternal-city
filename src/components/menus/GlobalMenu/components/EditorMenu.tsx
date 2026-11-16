@@ -4,6 +4,7 @@ import Divider from "@mui/material/Divider";
 import Menu from "@mui/material/Menu";
 import { FormatColorFill } from "@mui/icons-material";
 import { ColorOptions } from "../../ColorOptions";
+import { EditorPresets } from "./EditorPresets";
 import {
   UserInterfaceActionTypes,
   UserInterfaceContext,
@@ -49,6 +50,8 @@ export const EditorMenu = () => {
         Editor
       </Button>
       <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={close}>
+        <EditorPresets />
+        <Divider />
         <ColorOptions
           label="Text"
           clearLabel="Default"

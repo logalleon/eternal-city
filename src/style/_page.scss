@@ -1,7 +1,7 @@
 .app-body {
   // The bar is sticky and in flow, so it clears itself at any height; this is
-  // only breathing room beneath it.
-  padding-top: 8px;
+  // room for the pinked edge that hangs off it (see _chrome.scss) plus air.
+  padding-top: 16px;
 }
 
 // Geometry comes from --page-* custom properties set inline by Spread.tsx, in

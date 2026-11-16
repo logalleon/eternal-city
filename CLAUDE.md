@@ -139,8 +139,13 @@ what the author sees on screen belongs in `UserInterfaceState`.
   the component, `Name/components/` for leaf JSX, `Name/hooks/` for effects, and a plain `.ts`
   for helpers. PascalCase throughout. `FileMenu/` is the model.
 - Chrome is MUI + [src/theme.ts](src/theme.ts); `_buttons.scss` and `_menus.scss` are intentionally
-  empty. Colors are duplicated by hand between `theme.ts` and
-  [src/style/_tokens.scss](src/style/_tokens.scss) — keep them in sync.
+  empty. What MUI does not draw — the wordmark, the ruled toolbar cells, the pinked edge, desk
+  presets, page captions — lives in [src/style/_chrome.scss](src/style/_chrome.scss). Colors are
+  duplicated by hand between `theme.ts` and [src/style/_tokens.scss](src/style/_tokens.scss), and
+  the label and display faces between `theme.ts` and `_chrome.scss` — keep them in sync.
+- Chrome hover is a lift (a 2px hard offset shadow, like the wordmark); press and selected invert,
+  ink for paper. Both are set once in `theme.ts`. Menu rows invert on hover, except rows that hold a
+  field or toggle group, since an inverted row would swallow the control's ink.
 - **Chrome colors are per machine, not per document.** `editor` on `UserInterfaceState` holds an
   optional ink and paper for the app bar, menus, and the desk behind the pages. `ChromeTheme`
   builds the MUI theme from them and publishes `--chrome-ink` / `--chrome-paper` on `:root`;

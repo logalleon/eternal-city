@@ -29,7 +29,7 @@ export const PageCountMenu = () => {
         startIcon={<Add />}
         onClick={addPages}
       >
-        Add Pages
+        Add sheet
       </Button>
       <Button
         variant="outlined"
@@ -38,7 +38,7 @@ export const PageCountMenu = () => {
         disabled={pages.length <= PAGES_PER_SHEET}
         onClick={removePages}
       >
-        Remove Pages
+        Remove sheet
       </Button>
     </>
   );
