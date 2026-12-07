@@ -6,7 +6,7 @@
  * chrome lets itself be decorative. Styled in _chrome.scss.
  */
 export const Wordmark = () => (
-  <div className="wordmark" aria-label="candlelight">
-    candlelight
+  <div className="wordmark" aria-label="Eternal City Zine Editor">
+    ECZEditor
   </div>
 );

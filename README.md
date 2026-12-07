@@ -1,4 +1,4 @@
-# candlelight
+# Eternal City Zine Editor
 
 A lightweight, web-based zine-making tool: text, images, page sizes, bleed
 guides, and zine-layout export for home printing. A printable artifact is the
@@ -14,12 +14,12 @@ npm run dev        # launches the Electron desktop app with HMR
 
 The same renderer also runs as a plain web app: with `npm run dev` going, open
 the dev-server URL it prints in any browser tab. The file commands degrade
-there — Open is a file picker, Save As is a download, Save writes localStorage
+there — Open is a file picker, Save As is a download, Save writes to the browser's own storage (IndexedDB)
 instead of a document on disk.
 
 ## Documents
 
-Saves are a single JSON file (`.candlelight.json`), written and read by the
+Saves are a single JSON file (`.ecze.json`; older `.candlelight.json` files still open), written and read by the
 Electron shell via native open/save dialogs. ⌘S / ⇧⌘S / ⌘O work through the
 native File menu.
 

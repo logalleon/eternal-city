@@ -5,6 +5,7 @@ import {
   clampFontSize,
   ComponentType,
   Font,
+  replaceRetiredFont,
   isColumns,
   isTableCells,
   PAGES_PER_SHEET,
@@ -120,9 +121,27 @@ const normalize = (pages: Page[], styles: Record<StyleId, TextStyle>): Page[] =>
     })),
   }));
 
+/**
+ * A JSON.parse reviver, so every place a save can name a face — blocks,
+ * tables, styles, the new-block default, favorites — is covered in one pass
+ * instead of one repair per field.
+ */
+const FONT_KEYS = new Set(["font", "newBlockFont"]);
+const reviveRetiredFonts = (key: string, value: unknown): unknown => {
+  if (FONT_KEYS.has(key) && typeof value === "string") {
+    return replaceRetiredFont(value);
+  }
+  if (key === "favoriteFonts" && Array.isArray(value)) {
+    return value.map((font: unknown) =>
+      typeof font === "string" ? replaceRetiredFont(font) : font,
+    );
+  }
+  return value;
+};
+
 /** Validates a save of any origin — disk, localStorage, or a download. */
 export const parse = (raw: string): DocumentState | null => {
-  const saved: unknown = JSON.parse(raw);
+  const saved: unknown = JSON.parse(raw, reviveRetiredFonts);
   if (!isRecord(saved) || saved.version !== SAVE_VERSION) return null;
   const { document } = saved as Partial<SavedProject>;
   if (!isRecord(document)) return null;
@@ -183,7 +202,7 @@ export const parse = (raw: string): DocumentState | null => {
   const pages = normalize(document.pages, styles);
   return {
     pageSize: document.pageSize as PageSize,
-    newBlockFont: (document.newBlockFont as BlockFont) ?? Font.Souvenir,
+    newBlockFont: (document.newBlockFont as BlockFont) ?? Font.Fraunces,
     newBlockFontSize:
       document.newBlockFontSize === undefined
         ? undefined
@@ -219,6 +238,11 @@ export type SaveFailure = "full" | "unavailable";
 export const serializeDocument = (state: DocumentState): string =>
   JSON.stringify({ version: SAVE_VERSION, document: state });
 
+export const isQuotaError = (error: unknown): boolean =>
+  error instanceof DOMException &&
+  (error.name === "QuotaExceededError" ||
+    error.name === "NS_ERROR_DOM_QUOTA_REACHED");
+
 export const saveDocument = (state: DocumentState): SaveFailure | null => {
   try {
     window.localStorage.setItem(STORAGE_KEY, serializeDocument(state));
@@ -227,11 +251,7 @@ export const saveDocument = (state: DocumentState): SaveFailure | null => {
     // Neither failure should take the editor down, but they need different
     // advice: out of room is a real possibility here, because image `src` is a
     // data URL and localStorage holds a couple of megabytes at most.
-    const full =
-      error instanceof DOMException &&
-      (error.name === "QuotaExceededError" ||
-        error.name === "NS_ERROR_DOM_QUOTA_REACHED");
-    return full ? "full" : "unavailable";
+    return isQuotaError(error) ? "full" : "unavailable";
   }
 };
 

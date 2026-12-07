@@ -29,7 +29,7 @@ import { displayName, failureMessage } from "./fileMenuUtils";
  * File-level commands: New, Open, Save, Save As, Export. Under the Electron shell
  * these are real filesystem operations behind native dialogs; in a plain
  * browser tab the same buttons degrade to a file picker, a download, and
- * localStorage. Only DocumentState crosses this boundary — the file path and
+ * browser storage. Only DocumentState crosses this boundary — the file path and
  * dirty flag are session concerns, not part of the artifact, so they live here.
  */
 export const FileMenu = () => {

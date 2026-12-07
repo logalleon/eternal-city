@@ -68,7 +68,7 @@ export const TableRows: FC<{
         <ListItemIcon>
           <TextFields fontSize="small" />
         </ListItemIcon>
-        <ListItemText secondary={fontLabel(table.font ?? Font.Souvenir)}>
+        <ListItemText secondary={fontLabel(table.font ?? Font.Fraunces)}>
           Font
         </ListItemText>
         <ChevronRight fontSize="small" sx={{ ml: 2 }} />

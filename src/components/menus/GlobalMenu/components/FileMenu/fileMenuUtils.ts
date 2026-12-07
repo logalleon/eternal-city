@@ -1,7 +1,7 @@
 import { SaveFailure } from "../../../../../store/Document";
 
 const FAILURE_MESSAGE: Record<SaveFailure, string> = {
-  full: "Out of space — this browser can hold only a couple of MB of images",
+  full: "Out of space — this browser has no room left for this document",
   unavailable: "Couldn't save in this browser",
 };
 
@@ -12,7 +12,7 @@ export const failureMessage = (reason: string): string =>
     : `Couldn't complete: ${reason}`;
 
 export const displayName = (path: string | null): string =>
-  path?.split(/[\\/]/).pop() ?? "Untitled.candlelight.json";
+  path?.split(/[\\/]/).pop() ?? "Untitled.ecze.json";
 
 export const fileName = (path: string | null): string =>
   path ? displayName(path) : "Untitled";

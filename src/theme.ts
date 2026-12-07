@@ -7,7 +7,7 @@ import type { EditorColors } from "./store/UserInterface/UserInterfaceReducer";
  * that inverts like a stamped label rather than fading. Special Elite
  * (typewriter) sets every control in tracked small caps; Oswald tracks the
  * tiny group labels; Permanent Marker is the wordmark's hand. The document's
- * reading face is per-block, defaulting to Souvenir (see types/font.ts).
+ * reading face is per-block, defaulting to Fraunces (see types/font.ts).
  */
 
 /**

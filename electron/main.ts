@@ -12,7 +12,11 @@ import { app, BrowserWindow, dialog, ipcMain, Menu } from "electron";
  */
 
 const FILE_FILTERS = [
-  { name: "Candlelight document", extensions: ["candlelight.json", "json"] },
+  {
+    name: "Eternal City Zine Editor document",
+    // The old extension stays so documents saved before the rename still open.
+    extensions: ["ecze.json", "candlelight.json", "json"],
+  },
 ];
 
 // import.meta over __dirname: the bundle is ESM (package type module), where
@@ -32,7 +36,7 @@ const createWindow = () => {
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 900,
-    title: "candlelight",
+    title: "Eternal City Zine Editor",
     webPreferences: {
       // .cjs because a sandboxed preload must be unambiguous CommonJS.
       preload: path.join(bundleRoot, "preload.cjs"),
@@ -161,7 +165,7 @@ const registerIpc = () => {
     }
     const picked = await dialog.showSaveDialog(mainWindow ?? undefined, {
       filters: FILE_FILTERS,
-      defaultPath: "Untitled.candlelight.json",
+      defaultPath: "Untitled.ecze.json",
     });
     if (picked.canceled || !picked.filePath) return null;
     try {

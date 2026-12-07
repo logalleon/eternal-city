@@ -5,8 +5,8 @@
  * FONTS and would re-font every saved document if a member were ever reordered.
  */
 export enum Font {
-  Souvenir = "Souvenir",
-  FuturaBold = "FuturaBold",
+  Fraunces = "Fraunces",
+  Jost = "Jost",
   SpecialElite = "SpecialElite",
   CourierPrime = "CourierPrime",
   Oswald = "Oswald",
@@ -26,14 +26,14 @@ export type FontSpec = {
 };
 
 export const FONT_SPECS: Record<Font, FontSpec> = {
-  [Font.Souvenir]: {
-    label: "Souvenir",
-    family: "Souvenir",
+  [Font.Fraunces]: {
+    label: "Fraunces",
+    family: "Fraunces",
     fallback: "Georgia, serif",
   },
-  [Font.FuturaBold]: {
-    label: "Futura Bold",
-    family: "Futura",
+  [Font.Jost]: {
+    label: "Jost",
+    family: "Jost",
     fallback: "sans-serif",
   },
   [Font.SpecialElite]: {
@@ -61,6 +61,21 @@ export const FONT_SPECS: Record<Font, FontSpec> = {
 export const FONTS = Object.values(Font);
 
 /**
+ * The two faces the app shipped before it was public were commercial and could
+ * not be redistributed. Saves from then still name them, so they are mapped to
+ * their open replacements on load (see `parse` in documentStorage) — otherwise
+ * the old names would read as system fonts and resolve to whatever the machine
+ * happens to have installed.
+ */
+const RETIRED_FONTS = new Map<string, Font>([
+  ["Souvenir", Font.Fraunces],
+  ["FuturaBold", Font.Jost],
+]);
+
+export const replaceRetiredFont = (font: string): BlockFont =>
+  RETIRED_FONTS.get(font) ?? font;
+
+/**
  * @generated — A system-installed typeface, named by family. The `& {}` brand
  * keeps Font's members in autocomplete while admitting any family string, so a
  * save from a machine with fonts this one lacks still typechecks — and, per
@@ -74,13 +89,13 @@ export type BlockFont = Font | SystemFont;
 /**
  * The CSS stack for a block's face.
  *
- * Falling back to Souvenir is what makes a block saved before fonts existed
+ * Falling back to Fraunces is what makes a block saved before fonts existed
  * render exactly as it did. Weight and style deliberately stay with the leaf
  * that wants them — a heading asks for 700 and a byline for italic, and the
  * browser resolves that to a real cut or a synthesized one per typeface.
  */
 export const fontStack = (font?: BlockFont): string => {
-  const spec = FONT_SPECS[(font as Font) ?? Font.Souvenir];
+  const spec = FONT_SPECS[(font as Font) ?? Font.Fraunces];
   // A system face: the family verbatim, with a generic tail so a family this
   // machine doesn't have still reads as prose rather than as a UA guess.
   return spec ? `${spec.family}, ${spec.fallback}` : `"${font}", serif`;
@@ -88,10 +103,10 @@ export const fontStack = (font?: BlockFont): string => {
 
 /**
  * @generated — The menu/tooltip name for a face: the curated label for a
- * bundled font, the family itself for a system one, Souvenir for none.
+ * bundled font, the family itself for a system one, Fraunces for none.
  */
 export const fontLabel = (font?: BlockFont): string => {
-  if (font === undefined) return FONT_SPECS[Font.Souvenir].label;
+  if (font === undefined) return FONT_SPECS[Font.Fraunces].label;
   return FONT_SPECS[font as Font]?.label ?? font;
 };
 

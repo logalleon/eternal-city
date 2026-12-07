@@ -10,42 +10,36 @@
 // unusable, and asking for italic from a face declared `normal` would stack a
 // synthetic slant on already-italic outlines.
 
+// OFL. Variable: one upright and one italic file cover every weight, so both
+// are declared as ranges. The optical-size, softness and "wonk" axes are left
+// at their defaults.
 @font-face {
-  font-family: Souvenir;
-  src: url('./fonts/Souvenir.ttf');
-  font-weight: 400;
+  font-family: Fraunces;
+  src: url('./fonts/Fraunces.ttf');
+  font-weight: 100 900;
   font-style: normal;
 }
 
 @font-face {
-  font-family: Souvenir;
-  src: url('./fonts/SouvenirB.ttf');
-  font-weight: 700;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: Souvenir;
-  src: url('./fonts/SouvenirI.ttf');
-  font-weight: 400;
+  font-family: Fraunces;
+  src: url('./fonts/FrauncesI.ttf');
+  font-weight: 100 900;
   font-style: italic;
 }
 
+// OFL. Variable wght axis, upright and a real italic.
 @font-face {
-  font-family: Souvenir;
-  src: url('./fonts/SouvenirBI.ttf');
-  font-weight: 700;
-  font-style: italic;
+  font-family: Jost;
+  src: url('./fonts/Jost.ttf');
+  font-weight: 100 900;
+  font-style: normal;
 }
 
-// The only file is a bold face, so the "Futura Bold" option's *regular* cut is
-// bold: body copy in it renders heavy, and its italic is a synthetic oblique on
-// an already-bold face. Inherent to shipping one file, not a bug.
 @font-face {
-  font-family: Futura;
-  src: url('./fonts/FuturaB.ttf');
-  font-weight: 700;
-  font-style: normal;
+  font-family: Jost;
+  src: url('./fonts/JostI.ttf');
+  font-weight: 100 900;
+  font-style: italic;
 }
 
 // Apache-2.0. Single 400 cut, no italic — bold and italic are both synthesized.
@@ -56,7 +50,7 @@
   font-style: normal;
 }
 
-// OFL. The only new face with a real italic.
+// OFL. Regular, bold and a real italic.
 @font-face {
   font-family: 'Courier Prime';
   src: url('./fonts/CourierPrime.ttf');

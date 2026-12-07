@@ -10,6 +10,8 @@ import {
   historyReducer,
 } from "./DocumentHistory";
 import { initializeDocumentState } from "./documentStorage";
+import { inElectron } from "./fileStore";
+import { useHydrateDocument } from "./useHydrateDocument";
 import type { FC } from "react";
 
 export const DocumentContext =
@@ -19,22 +21,24 @@ export const DocumentDispatchContext = createContext<
 >(() => undefined);
 
 export const DocumentProvider: FC<{ children: ReactNode }> = ({ children }) => {
-  // Third argument runs once, so a save in localStorage is picked up on the
-  // first render rather than flashing a blank zine and swapping it in. History
-  // starts empty either way — undo never crosses a load.
+  // Third argument runs once. Under Electron it picks up a save in
+  // localStorage on the first render; a browser tab starts from the default
+  // and useHydrateDocument swaps in the IndexedDB save before anything is
+  // shown. History starts empty either way — undo never crosses a load.
   const [history, dispatch] = useReducer(
     historyReducer,
     initialDocumentState,
     (): DocumentWithHistory => ({
       past: [],
-      present: initializeDocumentState(),
+      present: inElectron() ? initializeDocumentState() : initialDocumentState,
       future: [],
     }),
   );
+  const hydrated = useHydrateDocument(dispatch);
   return (
     <DocumentContext.Provider value={history.present}>
       <DocumentDispatchContext.Provider value={dispatch}>
-        {children}
+        {hydrated ? children : null}
       </DocumentDispatchContext.Provider>
     </DocumentContext.Provider>
   );

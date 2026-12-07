@@ -1,4 +1,8 @@
-# Candlelight
+# Eternal City Zine Editor
+
+The product name is Eternal City Zine Editor (wordmark "ECZEditor", documents are `.ecze.json`).
+The repo, the `window.candlelight` bridge and the `candlelight_*` storage keys keep the old name
+on purpose — renaming the keys would orphan existing saves.
 
 ## What this is
 
@@ -16,7 +20,8 @@ No rich-text WYSIWYG; blocks are plain text with a small set of semantic types.
 ## Stack
 
 Vite 5, React 18, TypeScript 5.5 (strict), MUI v6 + Emotion, Sass. No router, no test framework.
-Persistence is a manual save to localStorage; there is no autosave, so unsaved edits are lost on
+Persistence is a manual save — a file on disk under Electron, IndexedDB in a browser tab (see
+`browserStore.ts`; localStorage is only the fallback); there is no autosave, so unsaved edits are lost on
 reload.
 
 Scripts: `npm run dev`, `npm run build` (`tsc -b && vite build`), `npm run lint`.

@@ -145,7 +145,7 @@ export const BlockContextMenu: FC<{
   };
 
   const typographic = text ?? table;
-  const current: BlockFont = typography.font ?? Font.Souvenir;
+  const current: BlockFont = typography.font ?? Font.Fraunces;
 
   return (
     <>

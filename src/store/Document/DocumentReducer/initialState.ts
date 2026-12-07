@@ -9,7 +9,7 @@ import { DocumentState } from "./types";
 export const createDocumentState = (): DocumentState => ({
   numberOfPages: PAGES_PER_SHEET,
   pageSize: PageSize.Letter,
-  newBlockFont: Font.Souvenir,
+  newBlockFont: Font.Fraunces,
   styles: {},
   columns: Columns.Two,
   showPageNumbers: false,

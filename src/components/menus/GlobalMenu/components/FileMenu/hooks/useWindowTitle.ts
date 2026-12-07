@@ -9,6 +9,6 @@ import { fileName } from "../fileMenuUtils";
 export const useWindowTitle = (filePath: string | null, dirty: boolean) => {
   useEffect(() => {
     if (!inElectron()) return;
-    document.title = `${dirty ? "• " : ""}${fileName(filePath)} — candlelight`;
+    document.title = `${dirty ? "• " : ""}${fileName(filePath)} — Eternal City Zine Editor`;
   }, [filePath, dirty]);
 };

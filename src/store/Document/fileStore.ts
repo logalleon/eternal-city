@@ -1,11 +1,12 @@
 import { DocumentState } from "./DocumentReducer";
-import { parse, saveDocument, serializeDocument } from "./documentStorage";
+import { saveBrowserDocument } from "./browserStore";
+import { parse, serializeDocument } from "./documentStorage";
 
 /**
  * @generated — The persistence seam between the app and wherever documents
  * actually live. Under the Electron shell that is real files via the preload
  * bridge; in a plain browser tab it degrades to a file input (Open), a
- * download (Save As), and the old localStorage behavior (Save). Nothing else
+ * download (Save As), and IndexedDB via browserStore.ts (Save). Nothing else
  * in the renderer knows which one it is talking to.
  */
 
@@ -18,7 +19,7 @@ export type FileOutcome =
 
 export const inElectron = () => window.candlelight !== undefined;
 
-const NOT_A_SAVE = "Not a candlelight document (or saved by a newer version)";
+const NOT_A_SAVE = "Not an Eternal City Zine Editor document (or saved by a newer version)";
 
 /** Browser Open: a hidden file input, wrapped in a promise. */
 const pickBrowserFile = (): Promise<string | null> =>
@@ -51,7 +52,7 @@ const downloadBrowserFile = (contents: string) => {
   );
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = "Untitled.candlelight.json";
+  anchor.download = "Untitled.ecze.json";
   anchor.click();
   URL.revokeObjectURL(url);
 };
@@ -82,8 +83,8 @@ export const saveFile = async (
   const bridge = window.candlelight;
   if (!bridge) {
     // Plain browser tab: Save keeps meaning what it always meant — the next
-    // reload of that tab picks the document back up from localStorage.
-    const failure = saveDocument(state);
+    // reload of that tab picks the document back up, now from IndexedDB.
+    const failure = await saveBrowserDocument(state);
     return failure
       ? { outcome: "failed", reason: failure }
       : { outcome: "saved", path: null };

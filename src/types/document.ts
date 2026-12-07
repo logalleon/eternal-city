@@ -63,7 +63,7 @@ export interface BaseComponent {
 export interface TextComponent extends BaseComponent {
   text: string;
   /**
-   * Stamped from `newBlockFont` at insert. Absent = render as Souvenir; a
+   * Stamped from `newBlockFont` at insert. Absent = render as Fraunces; a
    * system-installed family is stored as its plain name.
    */
   font?: BlockFont;
@@ -187,7 +187,7 @@ export interface Table extends BaseComponent {
   cells: TableCells;
   /** Shares summing to 1, one per column. Absent = equal columns. */
   columnWidths?: TableColumnWidths;
-  /** Stamped from `newBlockFont` at insert. Absent = Souvenir. */
+  /** Stamped from `newBlockFont` at insert. Absent = Fraunces. */
   font?: BlockFont;
   /** px. Absent = DEFAULT_TABLE_FONT_SIZE. Clamped like TextComponent's. */
   fontSize?: number;
