@@ -1,0 +1,26 @@
+@import "tokens";
+@import "reset";
+@import "fonts";
+
+// Components
+@import "spread";
+@import "sheet";
+@import "page";
+@import "proof";
+@import "reflow";
+@import "buttons";
+@import "menus";
+@import "chrome";
+@import "print";
+
+body {
+  background: var(--chrome-paper);
+  color: var(--chrome-ink);
+  // The chrome's face — same stack as APP_FONT in theme.ts, kept in sync by
+  // hand like the color tokens.
+  font-family: "Special Elite", "Courier New", monospace;
+}
+
+.hidden {
+  display: none;
+}

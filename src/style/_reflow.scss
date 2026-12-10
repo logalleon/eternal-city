@@ -1,0 +1,24 @@
+//  — The reflow measurer's hidden page (see ReflowMeasurer). Off
+// screen rather than display:none for the print-root reason: it must be laid
+// out to be measured. visibility keeps it out of the accessibility tree and
+// stops any stray paint.
+.reflow-measurer {
+  position: absolute;
+  top: 0;
+  left: -10000px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+//  — "Content ran past the last page" + the add-a-sheet offer,
+// under the document. Chrome, not art: editor colors, and it lives outside
+// .document-canvas so it never scales or prints.
+.reflow-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 16px 32px;
+  color: var(--chrome-ink);
+  font-size: 14px;
+}

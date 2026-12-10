@@ -1,0 +1,52 @@
+@font-face {
+    font-family: 'BLACK';
+    src: url('./black.ttf');
+}
+
+@font-face {
+    font-family: 'TOX';
+    src: url('./tox.ttf');
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: black;
+    color: white;
+    font-family: 'TOX';
+    line-height: 1.5;
+}
+
+img {
+    border: 8px double blueviolet;
+    border-radius: 16px;
+}
+
+header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+main {
+    max-width: 480px;
+    padding: auto;
+}
+
+h1, h2, h3 {
+    font-family: 'BLACK';
+}
+
+h1 {
+    text-shadow: 0 4px blueviolet, 0 8px darkviolet, 0 12px darkblue;
+    font-size: 48px;
+}
+
+h2 {
+    font-size: 32px;
+}
+
+strong {
+    color: burlywood;
+}

@@ -1,0 +1,91 @@
+// One CSS family per typeface, with the cut carried by font-weight/font-style
+// descriptors rather than baked into the family name.
+//
+// That distinction is load-bearing. Blocks store a Font, and each leaf asks for
+// the weight and style it wants (see fontStack in types/font.ts) — so the
+// browser's font-matching picks a real cut where the family declares one and
+// synthesizes where it doesn't. Requirement met for free, in one place, for
+// every typeface. Encoding cuts in family names instead would mean every leaf
+// had to know which files each typeface ships, variable fonts would be
+// unusable, and asking for italic from a face declared `normal` would stack a
+// synthetic slant on already-italic outlines.
+
+// OFL. Variable: one upright and one italic file cover every weight, so both
+// are declared as ranges. The optical-size, softness and "wonk" axes are left
+// at their defaults.
+@font-face {
+  font-family: Fraunces;
+  src: url('./fonts/Fraunces.ttf');
+  font-weight: 100 900;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: Fraunces;
+  src: url('./fonts/FrauncesI.ttf');
+  font-weight: 100 900;
+  font-style: italic;
+}
+
+// OFL. Variable wght axis, upright and a real italic.
+@font-face {
+  font-family: Jost;
+  src: url('./fonts/Jost.ttf');
+  font-weight: 100 900;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: Jost;
+  src: url('./fonts/JostI.ttf');
+  font-weight: 100 900;
+  font-style: italic;
+}
+
+// Apache-2.0. Single 400 cut, no italic — bold and italic are both synthesized.
+@font-face {
+  font-family: 'Special Elite';
+  src: url('./fonts/SpecialElite.ttf');
+  font-weight: 400;
+  font-style: normal;
+}
+
+// OFL. Regular, bold and a real italic.
+@font-face {
+  font-family: 'Courier Prime';
+  src: url('./fonts/CourierPrime.ttf');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Courier Prime';
+  src: url('./fonts/CourierPrimeB.ttf');
+  font-weight: 700;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Courier Prime';
+  src: url('./fonts/CourierPrimeI.ttf');
+  font-weight: 400;
+  font-style: italic;
+}
+
+// OFL. Variable wght axis, so one file covers every weight — a range descriptor
+// is the only way to reach it, and no static Oswald cuts exist upstream. No
+// italic at any weight, so that one is synthesized.
+@font-face {
+  font-family: Oswald;
+  src: url('./fonts/Oswald.ttf');
+  font-weight: 200 700;
+  font-style: normal;
+}
+
+// Apache-2.0. Single 400 cut; bold and italic both synthesized.
+@font-face {
+  font-family: 'Permanent Marker';
+  src: url('./fonts/PermanentMarker.ttf');
+  font-weight: 400;
+  font-style: normal;
+}

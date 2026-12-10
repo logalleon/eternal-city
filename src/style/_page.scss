@@ -1,0 +1,517 @@
+.app-body {
+  // The bar is sticky and in flow, so it clears itself at any height; this is
+  // room for the pinked edge that hangs off it (see _chrome.scss) plus air.
+  padding-top: 16px;
+}
+
+// Geometry comes from --page-* custom properties set inline by Spread.tsx, in
+// physical units so the same values hold up in print.
+.page {
+  width: var(--page-width);
+  height: var(--page-height);
+  border: 1px solid var(--hairline);
+  padding: var(--page-margin);
+  box-sizing: border-box;
+  // Fill each column to the bottom of the page before flowing into the next,
+  // rather than balancing content evenly across columns.
+  column-fill: auto;
+  // Set explicitly so overflow behaves the same as the other counts: past
+  // the page bottom, content spills into an overflow column, not downward.
+  &.columns-One {
+    columns: 1;
+  }
+  &.columns-Two {
+    columns: 2;
+    column-gap: 32px;
+  }
+  &.columns-Three {
+    columns: 3;
+    column-gap: 24px;
+  }
+
+  // Facing pages share one hairline at the gutter. Because the box is
+  // border-box, dropping a border *width* leaves the outer box exactly
+  // --page-width, so the pair still measures --spread-width and cross-fold art
+  // lines up with no seam to correct for.
+  &--left {
+    border-right-width: 0;
+  }
+}
+
+// Anchor for the print guides. Sized by its only in-flow child, the page.
+//
+// The paper fill lives here rather than on .page so paint is separate from the
+// multi-column content box — see the stacking notes in _spread.scss.
+.page-frame {
+  position: relative;
+  width: var(--page-width);
+  background: var(--paper);
+}
+
+//  — The printed page number (see PageFolio). Centred in the bottom
+// margin band, outside the multicol box so it costs the flow nothing. No
+// z-index: it paints over the paper fill and under every reserved layer, so
+// art placed over it wins. Artwork — it prints.
+.page-folio {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--page-margin) / 2);
+  transform: translateY(50%);
+  text-align: center;
+  font-size: 9pt;
+  line-height: 1;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+// The bleed rule sits outside the trim edge, so nothing here may be clipped.
+.page-guides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4; // with .spread-guides — layer 3 is reserved for cross-fold art
+
+  &__bleed,
+  &__safe {
+    position: absolute;
+    display: block;
+  }
+
+  &__bleed {
+    inset: calc(-1 * var(--page-bleed));
+    border: 1px dashed var(--guide-bleed);
+  }
+
+  &__safe {
+    inset: var(--page-margin);
+    border: 1px dashed var(--guide-safe);
+  }
+}
+
+// A page and its label. Spacing between page units belongs to .spread, which
+// owns the layout for both views.
+.page-unit {
+  // Positioned only so the rail can hang off its left edge.
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+//  — The object viewer beside a single page, level with the top of
+// the art. Absolutely positioned so the page stays centred on the desk
+// whatever the rail's width; the width is capped so a long chip label
+// ellipsises rather than pushing the rail off the left of the viewport.
+.page-rail {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 16px);
+  width: max-content;
+  max-width: 220px;
+}
+
+.page-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: var(--page-width);
+  margin-top: 6px;
+  min-height: 30px;
+}
+
+//  — Image leaf (see ImageBlock). Always absolute, so no flow
+// styles: the img's width is set inline from natural size × scale and the
+// height stays auto, which is what keeps the aspect ratio locked.
+.image {
+  position: relative;
+  display: block;
+
+  img {
+    display: block;
+    height: auto;
+  }
+
+  // Native pixels plus current print size, bottom-left. Editing-mode chrome:
+  // the print stylesheet must suppress it along with the other overlays.
+  &__dims {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    font-size: 11px;
+    //  — editor colors, not page tokens: this badge is chrome.
+    color: var(--chrome-ink);
+    background: var(--chrome-paper);
+    border: 1px solid var(--chrome-ink);
+    padding: 0 4px;
+    white-space: nowrap;
+  }
+}
+
+//  — The Divider leaf (see DividerBlock). Flow content, but
+// positioned with a z-index, which needs explaining against the reserved
+// scale in _spread.scss: the insert zones on either side of a block each
+// reach 8px into it, so with the default 8px padding only the 1px line
+// itself was left to right-click. z-index 1 lets the band take the pointer
+// inside its own box. It is still under every reserved layer — the cross-fold
+// half at 1 is a later sibling, so DOM order keeps it on top — and the zones
+// keep their outer 8px.
+//
+// The pseudo-element guarantees at least 6px of hit area above and below the
+// line however small the padding, without changing layout: it grows only by
+// what the padding falls short. Invisible, so it never prints anything.
+.divider {
+  position: relative;
+  z-index: 1;
+  padding: var(--divider-padding) 0;
+  break-inside: avoid;
+
+  hr {
+    margin: 0;
+    // Top width, style and color are inline — they are the author's numbers.
+    border: 0;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(-1 * max(0px, 6px - var(--divider-padding)));
+    bottom: calc(-1 * max(0px, 6px - var(--divider-padding)));
+  }
+}
+
+//  — The Table leaf (see TableBlock). Typography and borders come
+// in as custom properties set inline by the leaf, like --divider-padding.
+// Positioned with z-index 1 for the divider's reason: the insert zones reach
+// 8px into the first and last rows, and this lets the cells take the pointer
+// inside their own box while staying under every reserved layer. That box is
+// the wrapper, which also gives the column bars their positioning context.
+.table-block {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 8px; // TEXT_STYLE.mb, by hand like the tokens.
+  break-inside: avoid;
+
+  // The grab strip over one interior column bar (see ColumnBars). Edit-mode
+  // chrome: sized against the zoom so it stays a constant target on screen,
+  // and never rendered in view or print.
+  &__bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: calc(9px / var(--view-scale, 1));
+    transform: translateX(-50%);
+    cursor: col-resize;
+    touch-action: none;
+    outline: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: calc(2px / var(--view-scale, 1));
+      transform: translateX(-50%);
+      background: var(--chrome-ink);
+      opacity: 0;
+    }
+
+    &:hover::after,
+    &:focus-visible::after,
+    &.is-dragging::after {
+      opacity: 1;
+    }
+  }
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed; // Columns come from the colgroup alone, never content.
+  font-family: var(--table-font);
+  font-size: var(--table-font-size);
+  line-height: 1.4; // TEXT_STYLE.lineHeight.
+  color: var(--table-color);
+
+  td {
+    border: 1px solid var(--table-border); // Collapse comes from _reset.
+    padding: var(--table-padding);
+    vertical-align: top;
+    overflow-wrap: break-word;
+  }
+
+  // A 1×1 grid: the rendered text alone, or — while editing — an invisible
+  // mirror of the draft under a transparent textarea. The mirror drives the
+  // height, so the cell edits on exactly the lines it prints on.
+  &__cell {
+    display: grid;
+    min-height: 1.4em; // An empty cell still holds one line.
+    white-space: pre-wrap;
+  }
+
+  &__mirror,
+  &__editor {
+    grid-area: 1 / 1 / 2 / 2;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+
+  &__mirror {
+    visibility: hidden;
+  }
+
+  &__editor {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    outline: none;
+    resize: none;
+    overflow: hidden;
+    font: inherit; // Family, size and leading from the td.
+    color: inherit;
+    user-select: text; // Editable sets none above us in edit mode.
+  }
+
+  // Edit-mode chrome only — never present in view or print. Divided by the
+  // zoom like Editable's outline: it's chrome, not art.
+  td.is-editing {
+    outline: calc(1px / var(--view-scale, 1)) dotted var(--chrome-ink);
+    outline-offset: -1px;
+  }
+}
+
+//  — Blocks taken out of the page flow (see AbsoluteBlock). Layer 2
+// of the reserved spread scale: above flow content, below the guides at 4.
+.page-absolute {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+//  — The facing page's half of an object that crosses the fold (see
+// CrossFoldBlock). Layer 1 of the reserved spread scale.
+//
+// Unlike every other absolutely positioned overlay in this file, this is
+// ARTWORK and MUST print. Do not sweep it into a blanket suppression rule with
+// the guides, the handle and the dims badge.
+//
+// The clip is load-bearing. It, not a width test in JS, is what decides whether
+// a half is visible at all: an object that doesn't actually reach the fold
+// lands wholly outside the box and disappears on its own.
+//
+// The gutter side takes no bleed, because a page's gutter edge is the fold of
+// its own sheet and never a cut. With bleed there, an object merely *near* the
+// fold would leak a strip of itself across it. Same truth SpreadGuides asserts
+// by drawing one bleed rule around the pair rather than one per page.
+.page-crossfold {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+
+  // Longhands rather than `inset` plus an override — a same-specificity
+  // override of the shorthand is fragile.
+  &--left {
+    top: calc(-1 * var(--page-bleed));
+    right: 0;
+    bottom: calc(-1 * var(--page-bleed));
+    left: calc(-1 * var(--page-bleed));
+  }
+
+  &--right {
+    top: calc(-1 * var(--page-bleed));
+    right: calc(-1 * var(--page-bleed));
+    bottom: calc(-1 * var(--page-bleed));
+    left: 0;
+  }
+
+  // Zero-size node at this page's trim corner, so the halves inside can be
+  // placed in plain trim coordinates. Keeps the bleed offset in one place
+  // instead of folded into an inline style, where it would have to be
+  // asymmetric — x needs it on a left page but not a right one, y always does.
+  // Must stay z-index: auto so the halves' z-indexes resolve against
+  // .page-crossfold rather than against this.
+  &__origin {
+    position: absolute;
+    top: var(--page-bleed);
+    width: 0;
+    height: 0;
+  }
+
+  &--left &__origin {
+    left: var(--page-bleed);
+  }
+
+  &--right &__origin {
+    left: 0;
+  }
+
+  &__block {
+    position: absolute;
+
+    // Leaf margins are flow spacing; the object owns its own placement.
+    > * {
+      margin-bottom: 0;
+    }
+  }
+
+  // A second rendering of the object, not a second object — so none of the
+  // authoring chrome that belongs to the original comes along.
+  .image__dims {
+    display: none;
+  }
+}
+
+//  — Proportional resize handle on a selected image (see
+// AbsoluteBlock). Screen-only chrome: the print stylesheet must suppress it
+// along with the other overlays.
+.absolute-block__handle {
+  position: absolute;
+  // Divided back out of the canvas zoom so the target stays a true 10px however
+  // far the spread is scaled down to fit. This is the only way to grow an image
+  // out to the fold, so it can't be allowed to shrink to a few pixels.
+  --handle-size: calc(10px / var(--view-scale, 1));
+  right: calc(-0.5 * var(--handle-size));
+  bottom: calc(-0.5 * var(--handle-size));
+  width: var(--handle-size);
+  height: var(--handle-size);
+  //  — editor colors: the handle is chrome overlaid on the art.
+  background: var(--chrome-paper);
+  border: 1px solid var(--chrome-ink);
+  cursor: nwse-resize;
+}
+
+// An out-of-flow object, positioned in inches from the page's top-left trim
+// corner. Inert until the object viewer selects it, then draggable.
+.absolute-block {
+  position: absolute;
+
+  // Leaf margins are flow spacing; the object owns its own placement.
+  > * {
+    margin-bottom: 0;
+  }
+
+  &.is-selected {
+    outline: 1px dashed var(--chrome-ink);
+    outline-offset: 2px;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+  }
+
+  //  — Selected but locked: still outlined, so the object viewer's
+  // chip and the page agree on what's selected, but nothing here is a grab
+  // handle. Dotted rather than dashed says "pinned" at a glance.
+  &.is-locked.is-selected {
+    outline-style: dotted;
+    cursor: default;
+  }
+}
+
+// Per-page list of that page's absolute objects; the only route to selecting
+// one. The list doubles as the layer stack: chips are numbered bottom-first
+// and draggable to re-order. Like all chrome it must be suppressed by the
+// print stylesheet.
+.object-viewer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-right: auto;
+
+  // A chip and its lock toggle, kept together through the wrap.
+  &__row {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .MuiChip-root {
+    cursor: grab;
+
+    &.is-dragging {
+      opacity: 0.4;
+    }
+  }
+
+  // One chip per line, top-first, so the stack reads down the rail.
+  &--stacked {
+    flex-direction: column;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    margin-right: 0;
+
+    // The chip, not the row, is what ellipsises a long label.
+    .MuiChip-root {
+      max-width: 100%;
+    }
+  }
+}
+
+// Cover slots read as words, not numbers, so this inherits the body face.
+// It sits on the desk, not the page, so it takes the editor's ink.
+.page-label {
+  font-size: 14px;
+  color: var(--chrome-ink);
+}
+
+// Inline insertion point rendered above the first block and after each block.
+// Stays quiet until hovered, then reveals a hairline + "+" button.
+//
+// It must cost zero flow height, and must not change height on hover: Edit and
+// View have to paginate identically, and content cannot shift as the pointer
+// crosses the page. So this stays an empty, self-collapsing block — adjacent
+// block margins collapse straight through it — and every visible part lives in
+// an absolutely positioned overlay.
+.insert-zone {
+  break-inside: avoid;
+  position: relative;
+  height: 0;
+  margin: 0;
+
+  &__hit {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -8px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__rule {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--chrome-ink);
+    opacity: 0;
+    transition: opacity 0.1s ease;
+  }
+
+  &__btn {
+    opacity: 0;
+    transition: opacity 0.1s ease;
+    background: var(--chrome-paper);
+    z-index: 1;
+    // !important beats the MUI button color; the token keeps it the editor's.
+    color: var(--chrome-ink) !important;
+  }
+
+  // `.is-open` keeps the affordance up while its menu is open, since the
+  // menu's backdrop steals the hover.
+  &__hit:hover &__rule,
+  &__hit:hover &__btn,
+  &.is-open &__rule,
+  &.is-open &__btn {
+    opacity: 1;
+  }
+}

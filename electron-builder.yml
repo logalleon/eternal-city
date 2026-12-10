@@ -1,0 +1,17 @@
+#  — Local, unsigned builds only. `identity: null` skips codesigning
+# (and therefore notarization); Gatekeeper will ask once on first launch of a
+# downloaded build — right-click → Open. See README.
+appId: design.eternalcity.zineeditor
+productName: Eternal City Zine Editor
+directories:
+  output: release
+files:
+  - dist/**
+  - dist-electron/**
+mac:
+  target:
+    - target: dmg
+      arch: [arm64]
+    - target: zip
+      arch: [arm64]
+  identity: null

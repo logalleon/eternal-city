@@ -1,0 +1,74 @@
+/**
+ * The print pipeline. Everything here is consumed by the hidden PrintDocument
+ * (an imposed booklet, or every page solo at trim size) through Electron's
+ * printToPDF or a browser tab's Save as PDF; none of it affects the screen.
+ *
+ * Off-screen rather than display:none on the print root: a laid-out subtree
+ * keeps its web fonts warm and its images decoded, so export output is never
+ * missing a face or a picture that the screen happened not to show.
+ */
+.print-root {
+  position: absolute;
+  top: 0;
+  left: -10000px;
+}
+
+// The booklet's sheet face is .sheet-face in _sheet.scss, shared with the
+// on-screen sheet view.
+
+@media print {
+  // The desk color is screen-only. Electron prints backgrounds, so a dark
+  // chrome would otherwise bleed onto every sheet.
+  body {
+    background: white;
+    color: var(--ink);
+  }
+
+  // The screen view — app bar, scaled spreads, all of it — yields entirely.
+  // !important is load-bearing: Emotion injects MUI's styles at runtime, after
+  // this stylesheet, so at equal specificity a later
+  // .MuiAppBar-root { display: flex } would win and print the menu.
+  .app-body,
+  .app-bar,
+  .MuiSnackbar-root,
+  .MuiModal-root {
+    display: none !important;
+  }
+
+  .print-root {
+    position: static;
+  }
+
+  // The hairline is the trim edge for the author, not artwork.
+  .page {
+    border: none;
+  }
+
+  // Belt and braces: the print provider should keep these from rendering at
+  // all, but output must not depend on that. The reflow measurer sits outside
+  // .app-body, so it is named here too — it is invisible and off-canvas, but
+  // output must not depend on that either.
+  .page-guides,
+  .spread-guides,
+  .page-footer,
+  .page-rail,
+  .page-showthrough,
+  .reflow-measurer {
+    display: none;
+  }
+
+  // One sheet per page of paper; the last sheet must not spill a blank page.
+  .print-sheet {
+    break-after: page;
+  }
+
+  .print-sheet:last-child {
+    break-after: auto;
+  }
+
+  // Backgrounds are artwork (paper fill, image blocks), not decoration.
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

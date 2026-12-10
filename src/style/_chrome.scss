@@ -1,0 +1,122 @@
+// The app bar's own furniture — everything MUI doesn't draw. Colors come from
+// --chrome-ink / --chrome-paper so the editor's palette carries through; the
+// faces mirror LABEL_FONT and DISPLAY_FONT in theme.ts, kept in sync by hand.
+
+// The bar's bottom edge is pinked, not ruled: a row of ink teeth hanging off
+// the paper like a ticket stub. A mask rather than a background image so the
+// teeth take the chrome ink whatever it is. Hangs outside the bar's box, so
+// .app-body clears it with padding.
+$tooth-height: 7px;
+
+.app-bar {
+  // MUI positions it (sticky); the teeth hang off that box.
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -$tooth-height;
+    height: $tooth-height;
+    background: var(--chrome-ink);
+    mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'><path d='M0 0h10L5 7z'/></svg>")
+      repeat-x left top / 10px $tooth-height;
+    pointer-events: none;
+  }
+}
+
+// A stuck-on label: marker lettering in a hairline box with a hard offset
+// shadow — the second color of a two-pass print landing a hair out of
+// register — set slightly off square. See Wordmark.
+.wordmark {
+  align-self: center;
+  margin: 8px 12px 8px 10px;
+  padding: 3px 10px 5px;
+  border: 1px solid var(--chrome-ink);
+  box-shadow: 3px 3px 0 var(--chrome-ink);
+  background: var(--chrome-paper);
+  color: var(--chrome-ink);
+  font-family: "Permanent Marker", "Comic Sans MS", cursive;
+  font-size: 18px;
+  line-height: 1;
+  transform: rotate(-2deg);
+  user-select: none;
+}
+
+// One department of the bar (see MenuGroup): tracked caps over the controls,
+// a hairline on the right. The end cell sits at the far edge and rules its
+// left instead, so the row never ends on a dangling line.
+.menu-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px 7px 6px;
+  border-right: 1px solid var(--chrome-ink);
+
+  &--end {
+    margin-left: auto;
+    border-right: 0;
+    border-left: 1px solid var(--chrome-ink);
+  }
+
+  &__label {
+    font-family: Oswald, "Arial Narrow", sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    line-height: 1;
+    color: var(--chrome-ink);
+    opacity: 0.7;
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+}
+
+// The desk presets at the top of the editor menu (see EditorPresets): three
+// paper chips with their ink's "Aa" on them.
+.desk-presets {
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px 10px;
+}
+
+.desk-preset {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+
+  &__swatch {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--chrome-ink);
+    font-family: "Special Elite", "Courier New", monospace;
+    font-size: 13px;
+  }
+
+  &__label {
+    font-family: Oswald, "Arial Narrow", sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  &:hover &__swatch {
+    box-shadow: 2px 2px 0 var(--chrome-ink);
+  }
+}
+
+// Captions under pages and sheets share the label voice.
+.page-label,
+.sheet-caption {
+  font-family: Oswald, "Arial Narrow", sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}

@@ -1,0 +1,90 @@
+// The document scrolls; the canvas inside it is what scales. Keeping the two
+// separate means the measured width never depends on the scale applied to it.
+.document {
+  overflow-x: auto;
+}
+
+.document-canvas {
+  // `zoom` rather than `transform: scale` so the scaled spreads still occupy
+  // real layout space and centring/scrolling stay correct. Screen-only: the
+  // print stylesheet must reset this to 1.
+  zoom: var(--view-scale, 1);
+}
+
+// Two facing pages as one surface.
+//
+// This is the positioning context that cross-fold images and text anchor to.
+// Three things must hold for that to work, so don't undo them casually:
+//
+//   1. In side-by-side view the element is exactly --spread-width — the pages
+//      butt at the gutter, with no gap and no double border.
+//   2. No *ancestor* of .page clips, so bleed art can extend past the trim
+//      edge. (.page-crossfold is a sibling and clips only its own subtree,
+//      which is how each page carries its own half of a cross-fold object.)
+//   3. Stacking order inside a spread, reserved:
+//        0  paper fill
+//        1  the facing page's cross-fold half  (.page-crossfold)
+//        2  page content                       (.page-absolute)
+//        3  (open)
+//        4  guides
+//      Layer 1 needed no paper-fill migration in the end. .page-frame is
+//      position: relative with z-index auto, so it is not a stacking context,
+//      and a positioned descendant of it paints after *both* pages' paper —
+//      which is also what lets an object's own overhang cross the gutter.
+//
+//      It does mean a cross-fold half lands above the facing page's flow text
+//      rather than under it. That matches how an image behaves on its own page,
+//      where layer 2 puts it over the text as well. Getting it underneath would
+//      take making .page-frame a stacking context, which would then hide both
+//      the anchor's overhang and its resize handle behind the facing page's
+//      paper — a trade, not an oversight.
+.spread {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  margin: 64px auto;
+
+  &--side-by-side {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  &--stacked {
+    flex-direction: column;
+    align-items: center;
+    gap: 64px;
+  }
+}
+
+// Guides that belong to the pair rather than either page: the bleed rule wraps
+// the whole spread, and the fold rule marks the gutter. Nothing here may clip.
+//
+// Sized to the page boxes explicitly rather than `inset: 0`, because .spread is
+// as tall as a page *plus* its footer and the bleed rule must not swallow that.
+.spread-guides {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--spread-width);
+  height: var(--page-height);
+  pointer-events: none;
+  z-index: 4;
+
+  &__bleed,
+  &__fold {
+    position: absolute;
+    display: block;
+  }
+
+  &__bleed {
+    inset: calc(-1 * var(--page-bleed));
+    border: 1px dashed var(--guide-bleed);
+  }
+
+  &__fold {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    border-left: 1px dashed var(--guide-fold);
+  }
+}
