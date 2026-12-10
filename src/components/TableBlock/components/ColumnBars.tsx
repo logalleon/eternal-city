@@ -12,7 +12,7 @@ const KEY_DELTA: Record<string, number> = {
 const percent = (share: number) => Math.round(share * 100);
 
 /**
- * @generated
+ *
  * One grab strip over each interior column bar. Siblings of the table rather
  * than children of a cell, so a bar spans every row and a press on it never
  * reaches a td's "open this cell" click. Edit-mode chrome only: TableBlock

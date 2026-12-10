@@ -1,5 +1,5 @@
 /**
- * @generated
+ *
  * A horizontal rule between flow blocks. Every field is optional and absent
  * means the default below, so a save never has to carry a value the author
  * didn't touch. `padding` is the same above and below — one number, not a

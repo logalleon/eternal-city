@@ -38,7 +38,7 @@ const hasOwn = (record: object, key: string): boolean =>
   Object.prototype.hasOwnProperty.call(record, key);
 
 /**
- * @generated
+ *
  * How each optional block field is repaired on load. Two rules cover nearly
  * all of it: a value of the wrong shape is dropped (and the leaf falls back
  * to its default), and a usable number is clamped rather than dropped — a
@@ -95,7 +95,7 @@ const COMPONENT_REPAIRS: Repairs<PageComponent, ComponentContext> = {
   pixelated: keepIf((value) => value === true),
 };
 
-/** @generated — An unparseable paper drops to white, like a block's color. */
+/**  — An unparseable paper drops to white, like a block's color. */
 const PAGE_REPAIRS: Repairs<Page, undefined> = {
   paper: keepIf(isBlockColor),
 };

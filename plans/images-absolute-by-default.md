@@ -79,4 +79,4 @@ never sees one; prop types as `FlowComponent`.
 
 ## Validation
 `npm run build` + `npm run lint` (expect only the two pre-existing provider
-`any` errors). All new comments flagged `@generated`; keep files < 400 lines.
+`any` errors). All new comments flagged ``; keep files < 400 lines.

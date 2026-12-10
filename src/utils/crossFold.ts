@@ -8,7 +8,7 @@ import {
 import { cssLengthToIn, imageSizeIn } from "./units";
 
 /**
- * @generated
+ *
  * Does this object's box overhang its page's gutter-side trim edge — that is,
  * does it cross the fold onto the facing page?
  *

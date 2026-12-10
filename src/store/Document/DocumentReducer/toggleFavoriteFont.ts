@@ -1,7 +1,7 @@
 import { BlockFont } from "../../../types";
 import { DocumentState } from "./types";
 
-// @generated — Append on star so the list keeps the order the author
+//  — Append on star so the list keeps the order the author
 // built it in; filter on unstar. Never touches newBlockFont or any block.
 export const toggleFavoriteFont = (
   state: DocumentState,

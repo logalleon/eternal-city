@@ -26,7 +26,7 @@ import { ColorChip } from "./ColorChip";
 import { ControlRow } from "./ControlRow";
 
 /**
- * @generated — The grid's shape and its typography. Rows and columns are
+ *  — The grid's shape and its typography. Rows and columns are
  * committed as a whole new `cells` array: the shape is the array's, so a
  * resize is the one write that pads or truncates.
  */

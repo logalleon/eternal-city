@@ -17,7 +17,7 @@ import {
 } from "../../../../types";
 
 /**
- * @generated — The image's effects: a pixel filter, a blend mode, and
+ *  — The image's effects: a pixel filter, a blend mode, and
  * pixel-crisp scaling. The toggle leaves the menu open, so the change can be
  * judged on the page before moving on.
  */

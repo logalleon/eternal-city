@@ -76,7 +76,7 @@ export const replaceRetiredFont = (font: string): BlockFont =>
   RETIRED_FONTS.get(font) ?? font;
 
 /**
- * @generated — A system-installed typeface, named by family. The `& {}` brand
+ *  — A system-installed typeface, named by family. The `& {}` brand
  * keeps Font's members in autocomplete while admitting any family string, so a
  * save from a machine with fonts this one lacks still typechecks — and, per
  * documentStorage, still loads.
@@ -102,7 +102,7 @@ export const fontStack = (font?: BlockFont): string => {
 };
 
 /**
- * @generated — The menu/tooltip name for a face: the curated label for a
+ *  — The menu/tooltip name for a face: the curated label for a
  * bundled font, the family itself for a system one, Fraunces for none.
  */
 export const fontLabel = (font?: BlockFont): string => {
@@ -111,7 +111,7 @@ export const fontLabel = (font?: BlockFont): string => {
 };
 
 /**
- * @generated — Block font sizes are px (MUI's typography unit, rendered at
+ *  — Block font sizes are px (MUI's typography unit, rendered at
  * 96dpi like everything else), free-input and clamped. Absent size = the leaf
  * variant's, so every pre-override document renders exactly as it did.
  */
@@ -122,7 +122,7 @@ export const clampFontSize = (value: number): number =>
   Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(value)));
 
 /**
- * @generated — Line height is a unitless multiple of the font size, so it
+ *  — Line height is a unitless multiple of the font size, so it
  * scales with a size change instead of fighting it. Fractional on purpose
  * (1.15, 1.4 are the leaf defaults) and kept to two decimals so a save can't
  * carry float noise. Absent = the leaf variant's own leading.

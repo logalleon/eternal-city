@@ -18,7 +18,7 @@ const LAYOUT_LABEL: Record<PrintLayout, string> = {
   [PrintLayout.SinglePages]: "PDF, one page per sheet…",
 };
 
-// @generated — How to print each layout, shown before the dialog opens: a
+//  — How to print each layout, shown before the dialog opens: a
 // wrong duplex setting is the usual way a home-printed booklet fails.
 const LAYOUT_HINT: Record<PrintLayout, (spec: PageSpec) => string> = {
   [PrintLayout.Booklet]: ({ sheet }) =>
@@ -41,7 +41,7 @@ export const ExportMenu: FC<{ onMessage: (message: string) => void }> = ({
 
   const exportPdf = async (layout: PrintLayout) => {
     setAnchor(null);
-    // @generated — Synchronous so the print twin has re-rendered in the
+    //  — Synchronous so the print twin has re-rendered in the
     // chosen layout before anything reads it.
     flushSync(() =>
       dispatch({

@@ -5,7 +5,7 @@ import { DividerBlock } from "./DividerBlock";
 import { TableBlock } from "./TableBlock";
 
 /**
- * @generated
+ *
  * Pick the leaf renderer for a block's `componentType`. Shared by Block (in
  * flow) and AbsoluteBlock (out of flow), so both render identical content.
  * `pageId` is only for leaves that edit in place (Table); the out-of-flow

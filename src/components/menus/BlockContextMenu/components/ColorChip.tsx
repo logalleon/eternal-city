@@ -4,7 +4,7 @@ import { BlockColor } from "../../../../types";
 import { INK } from "../../../../theme";
 
 /**
- * @generated — The block's current ink over its current marker, so the row
+ *  — The block's current ink over its current marker, so the row
  * says what it's set to without spelling out two hex values. An unset value
  * shows the leaf's own default, which is the honest preview: that is what the
  * block is actually drawn in.

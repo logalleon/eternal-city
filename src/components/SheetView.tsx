@@ -4,13 +4,13 @@ import { DocumentContext } from "../store/Document";
 import { impose, pageGeometry } from "../utils";
 import { SheetFace } from "./SheetFace";
 
-/** @generated — Faces come front, back, front, back…; pair them per sheet. */
+/**  — Faces come front, back, front, back…; pair them per sheet. */
 const FACES_PER_SHEET = 2;
 
 const FACE_NAME = ["front", "back"] as const;
 
 /**
- * @generated
+ *
  * The zine as printed sheets: each sheet's front face over its back face,
  * outermost sheet first, captioned with the slot labels. The face itself is
  * the same component the booklet export prints, so this is the export, on

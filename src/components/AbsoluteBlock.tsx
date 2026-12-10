@@ -28,7 +28,7 @@ import { BlockContextMenu } from "./menus/BlockContextMenu";
 import { useAbsoluteMenu } from "./useAbsoluteMenu";
 
 /**
- * @generated
+ *
  * A block taken out of the page flow. It renders at its `position` (inches
  * from the page's top-left trim corner) and is inert — pointer-events none —
  * unless it is the UI store's selected component, which only the object
@@ -66,7 +66,7 @@ export const AbsoluteBlock: FC<{
    */
   const locked = component.locked === true;
   const isImage = component.componentType === ComponentType.Image;
-  // @generated — The field owns the pointer while open: the drag handlers'
+  //  — The field owns the pointer while open: the drag handlers'
   // preventDefault would otherwise stop the press from placing the caret.
   const editing = selected && isTextBlock(component) && component.editing;
   const movable = selected && !locked && !editing;
@@ -103,7 +103,7 @@ export const AbsoluteBlock: FC<{
   const menu = useAbsoluteMenu({ pageId, component, pageSize, blockRef });
 
   /**
-   * @generated
+   *
    * The box shrink-wraps its leaf, so a textarea dropped in would open at
    * its default twenty columns and re-wrap the copy. Freeze the box at the
    * leaf's width for the field's lifetime so it edits on the same lines.
@@ -132,7 +132,7 @@ export const AbsoluteBlock: FC<{
   };
 
   /**
-   * @generated
+   *
    * Off-page is allowed — overspill past trim is exactly what the cutting
    * crop takes off, so an image may hang past any edge. The one hard rule:
    * at least MIN_ON_PAGE of the object stays on its own page in each axis,
@@ -202,7 +202,7 @@ export const AbsoluteBlock: FC<{
   const MAX_SCALE = 4;
 
   /**
-   * @generated
+   *
    * Proportional resize for selected images. Ratio-based: record the rendered
    * width and current scale at grab time, then scale′ = s₀ · w′/w₀ — no
    * stored natural size needed, and the ratio can't drift because the leaf's
@@ -285,7 +285,7 @@ export const AbsoluteBlock: FC<{
             // Stacks within .page-absolute (layer 2 of the reserved scale),
             // never against the guides or cross-fold layers.
             zIndex,
-            // @generated — On this box, not the img: the z-index makes this
+            //  — On this box, not the img: the z-index makes this
             // the stacking context, and a blend set inside it would only see
             // its own transparent backdrop.
             mixBlendMode: blendOf(component),

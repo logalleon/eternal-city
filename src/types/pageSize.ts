@@ -14,7 +14,7 @@ export type PageSpec = {
   margin: string;
   /** How far background art must extend past the trim edge to survive cutting. */
   bleed: string;
-  /** @generated — The stock a booklet sheet face prints on: two trims wide. */
+  /**  — The stock a booklet sheet face prints on: two trims wide. */
   sheet: string;
 };
 

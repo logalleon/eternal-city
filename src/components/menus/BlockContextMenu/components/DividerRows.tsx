@@ -23,7 +23,7 @@ import { PxInput } from "../../PxInput";
 import { ControlRow } from "./ControlRow";
 import { DividerChip } from "./DividerChip";
 
-/** @generated — The rule controls: padding, thickness, color, style. */
+/**  — The rule controls: padding, thickness, color, style. */
 export const DividerRows: FC<{
   divider: DividerType;
   update: (changes: Partial<DividerType>) => void;

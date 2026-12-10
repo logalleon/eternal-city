@@ -1,4 +1,4 @@
-# @generated — Local, unsigned builds only. `identity: null` skips codesigning
+#  — Local, unsigned builds only. `identity: null` skips codesigning
 # (and therefore notarization); Gatekeeper will ask once on first launch of a
 # downloaded build — right-click → Open. See README.
 appId: design.eternalcity.zineeditor

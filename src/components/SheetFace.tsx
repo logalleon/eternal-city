@@ -15,7 +15,7 @@ import { Page } from "./Page";
 import { SpreadGuides } from "./SpreadGuides";
 
 /**
- * @generated
+ *
  * One side of one printed sheet: two pages butted at the fold on landscape
  * paper, exactly as the booklet export imposes them. Shared by the on-screen
  * sheet view and the print Booklet, so what the author proofs is what prints.

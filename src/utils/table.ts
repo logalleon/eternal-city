@@ -4,7 +4,7 @@ import {
   TableColumnWidths,
 } from "../types";
 
-/** @generated — Zero-based row and column of one cell. */
+/**  — Zero-based row and column of one cell. */
 export type CellAddress = { row: number; column: number };
 
 export const blankCells = (rows: number, columns: number): TableCells =>
@@ -13,7 +13,7 @@ export const blankCells = (rows: number, columns: number): TableCells =>
   );
 
 /**
- * @generated — Pads new cells with "" and truncates removed ones. Identity
+ *  — Pads new cells with "" and truncates removed ones. Identity
  * when the shape is unchanged, so a no-op commit doesn't burn an undo step.
  */
 export const resizeCells = (
@@ -41,7 +41,7 @@ export const setCell = (
     ri === row ? r.map((c, ci) => (ci === column ? text : c)) : r,
   );
 
-/** @generated — Row-major neighbour for Tab / Shift+Tab; null past either end. */
+/**  — Row-major neighbour for Tab / Shift+Tab; null past either end. */
 export const stepCell = (
   cells: TableCells,
   { row, column }: CellAddress,
@@ -57,7 +57,7 @@ const equalColumnWidths = (columns: number): TableColumnWidths =>
   Array.from({ length: columns }, () => 1 / columns);
 
 /**
- * @generated — The shares to render with. Stored widths that don't match the
+ *  — The shares to render with. Stored widths that don't match the
  * grid fall back to equal, so a stale array can never misplace a column.
  */
 export const resolveColumnWidths = (
@@ -67,7 +67,7 @@ export const resolveColumnWidths = (
   widths?.length === columns ? widths : equalColumnWidths(columns);
 
 /**
- * @generated — Carries dragged widths through a column-count change. Removed
+ *  — Carries dragged widths through a column-count change. Removed
  * columns hand their share back proportionally; an added column takes an
  * equal share and the rest shrink to make room. Undefined stays undefined —
  * equal columns need no bookkeeping — and so does any result that would
@@ -90,7 +90,7 @@ export const resizeColumnWidths = (
 };
 
 /**
- * @generated — Moves the bar right of column `index` by `delta` (a share of
+ *  — Moves the bar right of column `index` by `delta` (a share of
  * the table's width). Only the two columns touching the bar change, so every
  * other bar stays where the author left it, and the pair's total is preserved
  * exactly — the right column is the remainder, not a second rounding.
@@ -112,7 +112,7 @@ export const moveColumnBoundary = (
   );
 };
 
-/** @generated — Each interior bar's offset from the left edge, as a share. */
+/**  — Each interior bar's offset from the left edge, as a share. */
 export const columnBoundaries = (widths: TableColumnWidths): number[] =>
   widths.slice(0, -1).map((_, i) =>
     widths.slice(0, i + 1).reduce((sum, w) => sum + w, 0),

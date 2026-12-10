@@ -12,7 +12,7 @@ import { useCellEditing } from "./hooks/useCellEditing";
 import { useColumnResize } from "./hooks/useColumnResize";
 
 /**
- * @generated
+ *
  * The Table leaf. Typography and borders go out as custom properties, like
  * the divider's padding, so `_page.scss` owns the layout and the leaf owns
  * only the author's numbers. Plain table, not MUI — document content, not

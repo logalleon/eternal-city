@@ -17,14 +17,14 @@ import {
 import { ColorChip } from "./ColorChip";
 import { nested } from "./nested";
 
-/** @generated — One line of typography, for the row under a style's name. */
+/**  — One line of typography, for the row under a style's name. */
 const styleSummary = (style: TextStyle): string =>
   `${fontLabel(style.font)} · ${
     style.fontSize === undefined ? "Auto" : `${style.fontSize}px`
   }`;
 
 /**
- * @generated
+ *
  * The project's styles, for one text block: a name field that captures the
  * block's current typography as a new style and links it; the existing
  * styles, the linked one check-marked, each linking on click; and Detach

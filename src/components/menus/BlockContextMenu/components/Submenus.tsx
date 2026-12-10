@@ -24,7 +24,7 @@ export const FontSubmenu: FC<{
 );
 
 /**
- * @generated — Both rows live in one popover: ink and highlighter are chosen
+ *  — Both rows live in one popover: ink and highlighter are chosen
  * against each other — yellow marker under white ink is unreadable, and you
  * want to see that as you pick.
  */

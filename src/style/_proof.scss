@@ -2,7 +2,8 @@
 // forces both flags off, and its root sits outside .document-canvas.
 
 // Photocopy: the zine as it comes off a copier. Grayscale, crunched contrast,
-// toner grain, and a hair of skew. The filter sits on .page-frame so the paper
+// toner grain. The pages stay square, so alignment can still be judged. The
+// filter sits on .page-frame so the paper
 // fill — colored stock copies gray too — and every layer inside come along,
 // including a show-through ghost.
 //
@@ -33,16 +34,6 @@
     background-size: auto, 240px 240px;
     mix-blend-mode: multiply;
     opacity: 0.5;
-  }
-
-  // The crooked copy. Alternating so a stack of spreads doesn't lean as one.
-  .spread,
-  .sheet {
-    transform: rotate(-0.25deg);
-
-    &:nth-child(even) {
-      transform: rotate(0.2deg);
-    }
   }
 }
 

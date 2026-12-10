@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import { BlockColor } from "../types";
 
 /**
- * @generated
+ *
  * The highlighter behind a text leaf's copy.
  *
  * A span around the text rather than a background on the Typography, because a

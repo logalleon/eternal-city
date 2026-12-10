@@ -90,7 +90,7 @@ export const FileMenu = () => {
     return outcome;
   }, [dispatch]);
 
-  // @generated — A fresh document is a swap like Open: no path, clean, and
+  //  — A fresh document is a swap like Open: no path, clean, and
   // (via LOAD_DOCUMENT) no undo history to walk back into the old one.
   const startNew = useCallback(() => {
     const state = createDocumentState();

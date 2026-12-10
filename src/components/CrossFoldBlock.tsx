@@ -4,7 +4,7 @@ import { blendOf } from "../utils";
 import { renderLeaf } from "./renderLeaf";
 
 /**
- * @generated
+ *
  * The facing page's half of an object that crosses the fold.
  *
  * Inert by construction — no handlers, no state, no selection. The object
@@ -44,7 +44,7 @@ export const CrossFoldBlock: FC<{
           left: `calc(${x}in ${shift} var(--page-width))`,
           top: `${y}in`,
           zIndex,
-          // @generated — Same as AbsoluteBlock: the box is the stacking context.
+          //  — Same as AbsoluteBlock: the box is the stacking context.
           mixBlendMode: blendOf(component),
         } as CSSProperties
       }

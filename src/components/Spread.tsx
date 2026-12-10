@@ -13,7 +13,7 @@ import {
 const SPREAD_CLASS: Record<PageView, string> = {
   [PageView.Single]: "spread--stacked",
   [PageView.SideBySide]: "spread--side-by-side",
-  // @generated — Never rendered: Document swaps in SheetView for this view.
+  //  — Never rendered: Document swaps in SheetView for this view.
   // Here only so the lookup stays total.
   [PageView.Sheet]: "spread--side-by-side",
 };

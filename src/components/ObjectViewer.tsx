@@ -20,7 +20,7 @@ import {
 } from "../store/UserInterface";
 
 /**
- * @generated
+ *
  * The only route back into an absolute object, and its layer stack. Out-of-flow
  * blocks can't be clicked on the page, so each page lists its absolute objects
  * here. A chip selects (click again to deselect); the selected chip offers
@@ -42,7 +42,7 @@ export const ObjectViewer: FC<{
   side: PageSide.Left | PageSide.Right;
   /** Names the page a spanning object reaches onto. */
   facingLabel?: string;
-  /** @generated — One chip per line, for the rail beside a single page. */
+  /**  — One chip per line, for the rail beside a single page. */
   stacked?: boolean;
 }> = ({ pageId, components, side, facingLabel, stacked = false }) => {
   const { mode, selectedComponentId } =

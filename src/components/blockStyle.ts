@@ -14,7 +14,7 @@ import {
 import { INK, INK_SECONDARY } from "../theme";
 
 /**
- * @generated
+ *
  * What each text leaf is drawn with, in one table.
  *
  * It lives here rather than inside the three leaves because Editable's inline
@@ -93,7 +93,7 @@ export const BYLINE_STYLE: LeafStyle = {
   mb: 1,
 };
 
-/** @generated — The style the block's leaf will render with. */
+/**  — The style the block's leaf will render with. */
 export const leafStyle = (component: TextBlock): LeafStyle => {
   switch (component.componentType) {
     case ComponentType.Title:
@@ -106,7 +106,7 @@ export const leafStyle = (component: TextBlock): LeafStyle => {
 };
 
 /**
- * @generated — The face, size, ink and alignment a text block renders with: its linked
+ *  — The face, size, ink and alignment a text block renders with: its linked
  * style's when it has one, its own otherwise. A dangling id (not in the map)
  * falls back to the block's own fields, which are what the style stamped on
  * link. Highlight is never a style's and stays on the block. Fed to
@@ -123,7 +123,7 @@ export const typographyOf = (
 };
 
 /**
- * @generated — The leaf's style with the block's own overrides on top.
+ *  — The leaf's style with the block's own overrides on top.
  * `mb` is deliberately not included; see LeafStyle.
  */
 export const leafSx = (

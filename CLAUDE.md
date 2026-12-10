@@ -86,7 +86,7 @@ as each sheet's front over its back, captioned, and each face is `SheetFace` —
 the booklet print layout renders, so the proof and the output cannot drift. Its halves clip to the
 page box, the one sanctioned exception to invariant 2, because on a sheet the paper is the trim.
 Two proofing aids ride on any view ([src/style/_proof.scss](src/style/_proof.scss)): photocopy is a
-class on the canvas that grays, crunches, grains and skews the frames; show-through (`ShowThrough`)
+class on the canvas that grays, crunches and grains the frames; show-through (`ShowThrough`)
 renders the overleaf — `overleaf()` in [imposition.ts](src/utils/imposition.ts), the other side of
 the same leaf — mirrored and multiplied under the page, under its own UI provider so it cannot
 recurse.

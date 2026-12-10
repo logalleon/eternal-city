@@ -11,7 +11,7 @@ import {
 } from "../../../../store/Document";
 
 /**
- * @generated
+ *
  * Adds an Image — always absolute, never in flow: page size varies and the
  * image's natural size is unknowable before insert, so there is no flow slot
  * to offer. The file is read into a data URL (no backend, no persistence) —
@@ -31,7 +31,7 @@ export const AddImage: FC<{ pageId: string; onAdded: () => void }> = ({
 
   const onChange = async (file: File | undefined) => {
     if (!file) return;
-    // @generated — Oversized photos are resampled before they reach the
+    //  — Oversized photos are resampled before they reach the
     // document, so the save, the undo history and the PDF all stay small.
     const { src, natural } = await prepareImage(file, pageSize);
     const spec = PAGE_SPECS[pageSize];

@@ -5,7 +5,7 @@ import { ReflowLayout, StreamEntry } from "./reflow";
 export type ComponentIndex = Map<string, StreamEntry>;
 
 /**
- * @generated
+ *
  * The derived pagination, consumed by every Page (screen and print twin
  * alike). `layout` is measured and so may trail the document by a beat;
  * `index` is rebuilt from live state every change, which is why Page resolves

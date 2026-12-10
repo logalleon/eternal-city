@@ -9,7 +9,7 @@ const SWATCH_SIZE = 22;
 /**
  * Every cell is the same square, so the grid stays a grid. The border and the
  * clear cell take palette keys, not INK/PAPER, so they follow the chrome
- * colors the picker itself can change. @generated
+ * colors the picker itself can change.
  */
 const cell = {
   width: SWATCH_SIZE,
@@ -19,7 +19,7 @@ const cell = {
   boxSizing: "border-box" as const,
 };
 
-// @generated — same rule as the border: a palette key, so the ring follows
+//  — same rule as the border: a palette key, so the ring follows
 // the chrome ink instead of announcing itself in oxblood.
 const selectedRing = {
   outline: "2px solid",
@@ -28,7 +28,7 @@ const selectedRing = {
 };
 
 /**
- * @generated
+ *
  * One row of the color picker: the quick swatches, a "clear" cell, and the
  * native `<input type="color">` for anything else. Used twice — once for ink,
  * once for the highlighter — because both want the same vocabulary and the

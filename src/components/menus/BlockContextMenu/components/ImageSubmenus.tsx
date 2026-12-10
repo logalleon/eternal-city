@@ -16,7 +16,7 @@ import { nested } from "./nested";
 
 const THUMB = 40;
 
-/** @generated — The image itself under each preset, so the pick is by eye. */
+/**  — The image itself under each preset, so the pick is by eye. */
 const Thumb: FC<{ image: Image; filter?: ImageFilter }> = ({
   image,
   filter,
@@ -37,7 +37,7 @@ const Thumb: FC<{ image: Image; filter?: ImageFilter }> = ({
 );
 
 /**
- * @generated — None is stored as "unset", like a solid divider, so an
+ *  — None is stored as "unset", like a solid divider, so an
  * untouched image carries no field. Picking leaves the menu open: these are
  * tried one after another while watching the page.
  */
@@ -75,7 +75,7 @@ export const ImageFilterSubmenu: FC<{
 );
 
 /**
- * @generated — A blend can't be previewed on a thumbnail — it depends on
+ *  — A blend can't be previewed on a thumbnail — it depends on
  * what's beneath — so each mode says what it does instead.
  */
 export const ImageBlendSubmenu: FC<{

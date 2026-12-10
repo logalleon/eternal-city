@@ -2,7 +2,7 @@ import { CSSProperties } from "react";
 import { PAGE_SPECS, PageSize } from "../types";
 
 /**
- * @generated
+ *
  * The --page-* custom properties a page box reads its geometry from, published
  * once per surface: Spread for the screen, printHelpers for the print twin,
  * and the reflow measurer for its hidden page. One source, so a page always

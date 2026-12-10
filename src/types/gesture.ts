@@ -1,7 +1,7 @@
 import { AbsolutePosition, ComponentType, PageComponent } from "./document";
 
 /**
- * @generated
+ *
  * An absolute object's in-flight position and scale during a drag or resize.
  *
  * Held by `Spread` rather than by either store: it is not a setting and it is
@@ -18,7 +18,7 @@ export type GesturePreview = {
 };
 
 /**
- * @generated
+ *
  * The component as the gesture currently has it. Read by the object's own
  * `AbsoluteBlock` and by the facing page's `CrossFoldBlock`, so both halves of
  * a cross-fold object move together instead of one lagging at the committed

@@ -14,7 +14,7 @@ export enum Axis {
 }
 
 /**
- * @generated
+ *
  * An absolute object's printed size in inches. An image's size is derivable
  * from what it stores; a text block's is whatever the leaf rendered, so it is
  * measured off the element and undone of the view scale. Null element = a
@@ -34,7 +34,7 @@ export const objectSizeIn = (
 };
 
 /**
- * @generated
+ *
  * Center an object on its own page along one axis, leaving the other where it
  * is. An object wider than the page centers to overspill both trim edges
  * equally, which is what the cutting crop expects. Always satisfies

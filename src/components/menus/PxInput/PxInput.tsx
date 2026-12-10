@@ -2,7 +2,7 @@ import { FC, useEffect, useState } from "react";
 import TextField from "@mui/material/TextField";
 
 /**
- * @generated — Free-input px value, clamped to [min, max]. Empty = no
+ *  — Free-input px value, clamped to [min, max]. Empty = no
  * override, so the block's default applies — the placeholder says so.
  *
  * A value already inside the range commits as it is typed or stepped, so the
@@ -13,7 +13,7 @@ import TextField from "@mui/material/TextField";
  * Swallows arrow keys and typing so the MenuList around it doesn't read them
  * as navigation.
  *
- * @generated — `precision` above 0 turns it into a fractional input (a
+ *  — `precision` above 0 turns it into a fractional input (a
  * line-height multiple, say): values round to that many decimals instead of
  * to a whole number, `step` is only the spinner's increment, and `unit` names
  * what the number is in the tooltip — empty for unitless.

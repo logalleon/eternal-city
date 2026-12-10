@@ -7,7 +7,7 @@ const isActive = (editing: CellEditing, { row, column }: CellAddress) =>
   editing.active?.row === row && editing.active?.column === column;
 
 /**
- * @generated
+ *
  * One cell: its text, or the editor while it's the open one. Clicks are not
  * stopped here — a right-click on a closed cell has to reach Editable to
  * open the block menu.

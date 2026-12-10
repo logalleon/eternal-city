@@ -14,7 +14,7 @@ import { Page } from "./Page";
 const noPreview = () => undefined;
 
 /**
- * @generated
+ *
  * The page printed on the back of this leaf, seen through the paper: mirrored,
  * faint, inert. A proofing aid for thin stock — line the front up against the
  * back, spot heavy ink that will ghost through — so it is UI state, never

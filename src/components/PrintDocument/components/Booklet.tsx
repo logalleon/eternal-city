@@ -5,7 +5,7 @@ import { SheetFace } from "../../SheetFace";
 import { sheetPageRule } from "../printHelpers";
 
 /**
- * @generated
+ *
  * The half-fold zine, imposed: each sheet face is landscape paper carrying two
  * pages butted at the fold, front face then back, outermost sheet first. Print
  * double-sided, fold the stack in half, staple. The face is the same component

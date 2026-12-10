@@ -2,7 +2,7 @@ import { isBlockColor } from "../../types";
 import { EditorColors } from "./UserInterfaceReducer";
 
 /**
- * @generated
+ *
  * The chrome colors live in localStorage on their own, apart from the
  * document: they describe this machine's editor, not the zine, so they must
  * survive opening a different file and must not travel with a saved one.

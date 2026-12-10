@@ -5,7 +5,7 @@ import { Star, StarBorder } from "@mui/icons-material";
 import { BlockFont, fontLabel, fontStack } from "../../../../types";
 
 /**
- * @generated — One face in the pick list: the label, self-previewed in its
+ *  — One face in the pick list: the label, self-previewed in its
  * own face, and a star that pins it to the top of the list. The star stops
  * propagation so starring doesn't also select. A plain span carries the
  * label rather than ListItemText, whose Typography would override the row's

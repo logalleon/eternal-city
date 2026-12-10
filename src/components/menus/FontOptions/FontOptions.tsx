@@ -11,7 +11,7 @@ import { useSystemFonts } from "../../useSystemFonts";
 import { FontRow } from "./components";
 
 /**
- * @generated — The pick list shared by the global FontMenu and BlockFontMenu:
+ *  — The pick list shared by the global FontMenu and BlockFontMenu:
  * the project's starred faces, a divider, the bundled faces, a divider, then
  * the machine's installed families. Favorites live on the document so they
  * travel with the save; they are read and toggled here rather than threaded

@@ -5,7 +5,7 @@ import { ReflowMeasurer } from "./ReflowMeasurer";
 import { ReflowLayout, buildStream } from "./reflow";
 
 /**
- * @generated
+ *
  * Owns the derived pagination. Wraps everything that renders pages — the
  * live Document and the print twin both — so screen and export always agree
  * on which page a block lands on. The previous layout is kept while a

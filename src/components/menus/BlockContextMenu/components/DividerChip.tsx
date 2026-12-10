@@ -8,7 +8,7 @@ import {
 import { INK } from "../../../../theme";
 
 /**
- * @generated — The rule as it is currently drawn, at chip size. The Color and
+ *  — The rule as it is currently drawn, at chip size. The Color and
  * Style rows both show it, because either change is only legible as the line
  * itself. Thickness is capped so a heavy rule still fits the chip.
  */

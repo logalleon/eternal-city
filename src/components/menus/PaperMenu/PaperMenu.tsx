@@ -10,7 +10,7 @@ import {
 import { ColorOptions } from "../ColorOptions";
 
 /**
- * @generated — A page's paper color, from the footer beneath it. The icon's
+ *  — A page's paper color, from the footer beneath it. The icon's
  * fill bar previews the current paper so the setting reads without opening.
  */
 export const PaperMenu: FC<{ page: Page }> = ({ page }) => {

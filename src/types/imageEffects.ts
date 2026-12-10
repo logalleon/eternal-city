@@ -1,5 +1,5 @@
 /**
- * @generated
+ *
  * Image filters and blend modes as preset tables. Deliberately dependency-free
  * — plain enums mapped to CSS strings — so it can be lifted into another
  * project as-is. Absent on a block means none / normal.

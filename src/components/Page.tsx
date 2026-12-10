@@ -62,7 +62,7 @@ export const Page: FC<{
   const own = components.filter(
     (component): component is FlowComponent => !isAbsolute(component),
   );
-  // @generated — What this page displays: the reflow layout's assignment when
+  //  — What this page displays: the reflow layout's assignment when
   // it has one (interiors), this page's own blocks otherwise (covers, or
   // before the first measure). Ids resolve through the live index so a
   // measure that trails the document by a beat never shows stale content, and
@@ -81,7 +81,7 @@ export const Page: FC<{
             .map((component) => ({ ownerPageId: id, component })),
         )
     : own.map((component) => ({ ownerPageId: id, component }));
-  // @generated — The top insert zone means "before the first displayed
+  //  — The top insert zone means "before the first displayed
   // block", which for a page opening with carried-in content is a slot on the
   // *owner* page — top of this page's array would land after everything
   // carried in.
@@ -93,7 +93,7 @@ export const Page: FC<{
   // must render identically in both views.
   const fold = foldSide(number);
   const facingObjects = facing?.components.filter(isAbsolute) ?? [];
-  // @generated — Solo means stacked view, where the pages run down the screen
+  //  — Solo means stacked view, where the pages run down the screen
   // and a footer list is a scroll away from the object it selects. The viewer
   // rails the page's left edge instead, at the same height as the art.
   const railed = side === PageSide.Solo;
@@ -113,7 +113,7 @@ export const Page: FC<{
       {/* Positioned frame so the guides can anchor to the page box alone,
           without the footer, and without becoming multi-column flow content. */}
       <div className="page-frame" style={{ backgroundColor: paper }}>
-        {/* @generated — First, so it paints under every reserved layer; the
+        {/*  — First, so it paints under every reserved layer; the
             multiply blend (see _proof.scss) keeps it under the flow text too. */}
         {showThrough && <ShowThrough number={number} />}
         <div className={`page columns-${columns} ${SIDE_CLASS[side]}`}>

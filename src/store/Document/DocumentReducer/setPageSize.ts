@@ -2,7 +2,7 @@ import { ComponentType, PAGE_SPECS, PageSize } from "../../../types";
 import { cssLengthToIn } from "../../../utils";
 import { DocumentState } from "./types";
 
-// @generated — Absolute placement is inches from trim, so the paper can't
+//  — Absolute placement is inches from trim, so the paper can't
 // change size without carrying it: an object would otherwise keep its old
 // offset on smaller paper and land off the page, and a cross-fold object
 // would lose the fold it was straddling. Scaled by the ratio, which holds

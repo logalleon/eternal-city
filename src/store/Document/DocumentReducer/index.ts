@@ -31,7 +31,7 @@ export const DocumentReducer = (
       return removePages(state);
     case DocumentActionTypes.SET_PAGE_SIZE:
       return setPageSize(state, action.payload);
-    // @generated — Deliberately does NOT map over pages, unlike SET_PAGE_SIZE
+    //  — Deliberately does NOT map over pages, unlike SET_PAGE_SIZE
     // directly above. Page size carries an invariant: positions are inches from
     // trim and go stale when the paper changes, so existing content has to
     // move. A font carries no invariant — nothing breaks by leaving it — and
@@ -39,7 +39,7 @@ export const DocumentReducer = (
     // would silently throw that away. This only seeds the next insert.
     case DocumentActionTypes.SET_NEW_BLOCK_FONT:
       return { ...state, newBlockFont: action.payload };
-    // @generated — Like SET_NEW_BLOCK_FONT above: seeds only the next insert,
+    //  — Like SET_NEW_BLOCK_FONT above: seeds only the next insert,
     // never touches existing blocks.
     case DocumentActionTypes.SET_NEW_BLOCK_FONT_SIZE:
       return { ...state, newBlockFontSize: action.payload };

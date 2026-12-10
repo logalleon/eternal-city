@@ -4,7 +4,7 @@ import { UserInterfaceContext } from "../store/UserInterface";
 import { INK, PAPER, createChromeTheme } from "../theme";
 
 /**
- * @generated
+ *
  * Sits between the store and the app so the MUI theme can follow the editor
  * colors. Everything MUI-drawn reads the theme; the two things outside MUI —
  * the body behind the pages and any plain text in the chrome — read the

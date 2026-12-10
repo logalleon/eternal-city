@@ -3,7 +3,7 @@ import { fontStack, folio } from "../types";
 import { DocumentContext } from "../store/Document";
 
 /**
- * @generated
+ *
  * The printed page number. Artwork, not chrome — unlike the footer label it
  * prints. Sits in the bottom margin band, outside the multicol box, so it
  * never takes room from the flow. Set in the document's default face.

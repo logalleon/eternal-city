@@ -17,7 +17,7 @@ const ICON: Record<TextAlign, typeof FormatAlignLeft> = {
 };
 
 /**
- * @generated — Four options, but a toggle group rather than a submenu: they
+ *  — Four options, but a toggle group rather than a submenu: they
  * are icons, not words, and read as one control. Left
  * is stored as "unset" so the block keeps the shape it had before alignment
  * existed and a save from then still round-trips byte for byte.

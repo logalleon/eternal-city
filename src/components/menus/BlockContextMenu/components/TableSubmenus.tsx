@@ -6,7 +6,7 @@ import { ColorOptions } from "../../ColorOptions";
 import { nested } from "./nested";
 
 /**
- * @generated — Text ink and border color in one popover, like the text
+ *  — Text ink and border color in one popover, like the text
  * block's ink and highlighter: they're chosen against each other.
  */
 export const TableColorSubmenu: FC<{

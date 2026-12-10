@@ -25,7 +25,7 @@ const COVER_LABELS: Record<number, string> = {
   2: "Front Cover",
 };
 
-/** @generated — Bounds for the number printed on the first interior page. */
+/**  — Bounds for the number printed on the first interior page. */
 export const MIN_FIRST_PAGE_NUMBER = 1;
 export const MAX_FIRST_PAGE_NUMBER = 999;
 
@@ -36,7 +36,7 @@ export const clampFirstPageNumber = (value: number): number =>
   );
 
 /**
- * @generated — The number a slot carries, or null for a cover. Interiors
+ *  — The number a slot carries, or null for a cover. Interiors
  * start on slot 3 at `firstPageNumber`, so a zine that counts its front cover
  * as page 1 sets it to 2.
  */
@@ -51,7 +51,7 @@ export const pageLabel = (number: number, firstPageNumber = 1): string =>
   COVER_LABELS[number] ?? String(folio(number, firstPageNumber));
 
 /**
- * @generated
+ *
  * Which side of its facing pair a slot sits on, and so which of its trim edges
  * is the fold. Derived from the document rather than from the view, because
  * `PageSide` collapses to `Solo` in stacked view and imposition has to answer
@@ -69,6 +69,6 @@ export const toSpreads = (pages: Page[]): Page[][] =>
     return spreads;
   }, []);
 
-/** @generated — The other page of a slot's facing pair, in slot order. */
+/**  — The other page of a slot's facing pair, in slot order. */
 export const facingPage = (pages: Page[], index: number): Page | undefined =>
   pages[index % 2 === 0 ? index + 1 : index - 1];

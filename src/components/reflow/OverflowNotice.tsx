@@ -7,7 +7,7 @@ import {
 import { ReflowContext } from "./ReflowContext";
 
 /**
- * @generated
+ *
  * Shown under the document when reflow ran out of pages. Deliberately an
  * offer, not an automatic ADD_PAGES: a sheet is four physical pages, and
  * growing the zine is the author's call.

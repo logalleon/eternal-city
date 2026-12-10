@@ -7,7 +7,7 @@ import { PageView, Zoom } from "../store/UserInterface";
 const GUTTER_PADDING = 48;
 
 /**
- * @generated
+ *
  * Vertical chrome above and below a single page: the spread's top margin
  * (64px, see _spread.scss) plus the footer and a little air. All of it sits
  * inside the zoomed canvas, so it scales with the page and counts toward

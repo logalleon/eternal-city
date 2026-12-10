@@ -5,7 +5,7 @@ import { Mode, UserInterfaceContext } from "../store/UserInterface";
 import { useCrispSrc } from "./useCrispSrc";
 
 /**
- * @generated — The badge's resolution note. Pixel-crisp art is low-res on
+ *  — The badge's resolution note. Pixel-crisp art is low-res on
  * purpose, so it is never flagged.
  */
 const ppiLabel = ({ scale, pixelated }: ImageType): string => {
@@ -15,7 +15,7 @@ const ppiLabel = ({ scale, pixelated }: ImageType): string => {
 };
 
 /**
- * @generated
+ *
  * The Image leaf — always absolute, so it carries no flow styles. The img is
  * sized by an explicit inline width, derived from the natural size stored at
  * insert rather than read back off the decoded element, so it is correct on the
@@ -34,7 +34,7 @@ export const ImageBlock: FC<{ component: ImageType }> = ({ component }) => {
   return (
     <span className="image">
       {/* Plain img, not MUI Box — this is document content, not chrome.
-          @generated — The filter rides the img, not the wrapper, so the
+           — The filter rides the img, not the wrapper, so the
           dims badge stays legible. */}
       <img
         src={src}

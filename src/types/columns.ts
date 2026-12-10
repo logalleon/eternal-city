@@ -1,5 +1,5 @@
 /**
- * @generated — Text columns on every page. Document state, not UI: the column
+ *  — Text columns on every page. Document state, not UI: the column
  * count changes where the flow breaks, and so what prints.
  */
 export enum Columns {

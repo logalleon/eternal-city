@@ -48,7 +48,7 @@
   background: var(--paper);
 }
 
-// @generated — The printed page number (see PageFolio). Centred in the bottom
+//  — The printed page number (see PageFolio). Centred in the bottom
 // margin band, outside the multicol box so it costs the flow nothing. No
 // z-index: it paints over the paper fill and under every reserved layer, so
 // art placed over it wins. Artwork — it prints.
@@ -100,7 +100,7 @@
   flex-direction: column;
 }
 
-// @generated — The object viewer beside a single page, level with the top of
+//  — The object viewer beside a single page, level with the top of
 // the art. Absolutely positioned so the page stays centred on the desk
 // whatever the rail's width; the width is capped so a long chip label
 // ellipsises rather than pushing the rail off the left of the viewport.
@@ -122,7 +122,7 @@
   min-height: 30px;
 }
 
-// @generated — Image leaf (see ImageBlock). Always absolute, so no flow
+//  — Image leaf (see ImageBlock). Always absolute, so no flow
 // styles: the img's width is set inline from natural size × scale and the
 // height stays auto, which is what keeps the aspect ratio locked.
 .image {
@@ -141,7 +141,7 @@
     left: 0;
     bottom: 0;
     font-size: 11px;
-    // @generated — editor colors, not page tokens: this badge is chrome.
+    //  — editor colors, not page tokens: this badge is chrome.
     color: var(--chrome-ink);
     background: var(--chrome-paper);
     border: 1px solid var(--chrome-ink);
@@ -150,7 +150,7 @@
   }
 }
 
-// @generated — The Divider leaf (see DividerBlock). Flow content, but
+//  — The Divider leaf (see DividerBlock). Flow content, but
 // positioned with a z-index, which needs explaining against the reserved
 // scale in _spread.scss: the insert zones on either side of a block each
 // reach 8px into it, so with the default 8px padding only the 1px line
@@ -184,7 +184,7 @@
   }
 }
 
-// @generated — The Table leaf (see TableBlock). Typography and borders come
+//  — The Table leaf (see TableBlock). Typography and borders come
 // in as custom properties set inline by the leaf, like --divider-padding.
 // Positioned with z-index 1 for the divider's reason: the insert zones reach
 // 8px into the first and last rows, and this lets the cells take the pointer
@@ -286,7 +286,7 @@
   }
 }
 
-// @generated — Blocks taken out of the page flow (see AbsoluteBlock). Layer 2
+//  — Blocks taken out of the page flow (see AbsoluteBlock). Layer 2
 // of the reserved spread scale: above flow content, below the guides at 4.
 .page-absolute {
   position: absolute;
@@ -295,7 +295,7 @@
   z-index: 2;
 }
 
-// @generated — The facing page's half of an object that crosses the fold (see
+//  — The facing page's half of an object that crosses the fold (see
 // CrossFoldBlock). Layer 1 of the reserved spread scale.
 //
 // Unlike every other absolutely positioned overlay in this file, this is
@@ -369,7 +369,7 @@
   }
 }
 
-// @generated — Proportional resize handle on a selected image (see
+//  — Proportional resize handle on a selected image (see
 // AbsoluteBlock). Screen-only chrome: the print stylesheet must suppress it
 // along with the other overlays.
 .absolute-block__handle {
@@ -382,7 +382,7 @@
   bottom: calc(-0.5 * var(--handle-size));
   width: var(--handle-size);
   height: var(--handle-size);
-  // @generated — editor colors: the handle is chrome overlaid on the art.
+  //  — editor colors: the handle is chrome overlaid on the art.
   background: var(--chrome-paper);
   border: 1px solid var(--chrome-ink);
   cursor: nwse-resize;
@@ -406,7 +406,7 @@
     touch-action: none;
   }
 
-  // @generated — Selected but locked: still outlined, so the object viewer's
+  //  — Selected but locked: still outlined, so the object viewer's
   // chip and the page agree on what's selected, but nothing here is a grab
   // handle. Dotted rather than dashed says "pinned" at a glance.
   &.is-locked.is-selected {

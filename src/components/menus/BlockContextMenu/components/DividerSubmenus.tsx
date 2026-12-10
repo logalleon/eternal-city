@@ -14,7 +14,7 @@ import { INK } from "../../../../theme";
 import { ColorOptions } from "../../ColorOptions";
 import { nested } from "./nested";
 
-/** @generated — One row: a divider has an ink but nothing to highlight. */
+/**  — One row: a divider has an ink but nothing to highlight. */
 export const DividerColorSubmenu: FC<{
   anchor: HTMLElement | null;
   value?: BlockColor;
@@ -32,7 +32,7 @@ export const DividerColorSubmenu: FC<{
 );
 
 /**
- * @generated — Four border styles, each drawn beside its name in the
+ *  — Four border styles, each drawn beside its name in the
  * divider's own color. Solid is stored as "unset", like left alignment, so
  * an untouched divider keeps the shape it was inserted with.
  */

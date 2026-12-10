@@ -26,7 +26,7 @@ import { BlockContextMenu, MenuPosition } from "./menus/BlockContextMenu";
 export const Editable: FC<{
   pageId: string;
   /**
-   * @generated — Where reflow is showing the block, when that differs from
+   *  — Where reflow is showing the block, when that differs from
    * the page that owns it. Only the make-absolute gesture reads it: the
    * block pins to the page the author is looking at.
    */
@@ -74,7 +74,7 @@ export const Editable: FC<{
     });
 
   /**
-   * @generated
+   *
    * Take the block out of the flow, leaving it where it currently sits so it
    * doesn't jump. Measured against the page frame in viewport px, then undone
    * of the view zoom and converted to inches. One-way: from here the object

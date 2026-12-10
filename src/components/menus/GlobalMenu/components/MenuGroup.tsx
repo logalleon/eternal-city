@@ -1,7 +1,7 @@
 import { FC, PropsWithChildren } from "react";
 
 /**
- * @generated
+ *
  * One ruled cell of the app bar: a tiny tracked label over its controls, with
  * a hairline on the right so the row reads as a table of departments rather
  * than a strip of buttons. Styled in _chrome.scss; `end` is the cell pushed

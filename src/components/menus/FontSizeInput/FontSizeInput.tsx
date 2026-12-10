@@ -3,7 +3,7 @@ import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "../../../types";
 import { PxInput } from "../PxInput";
 
 /**
- * @generated — Font size in px, clamped to [MIN_FONT_SIZE, MAX_FONT_SIZE].
+ *  — Font size in px, clamped to [MIN_FONT_SIZE, MAX_FONT_SIZE].
  * Empty = no override, so the leaf variant's size applies. Shared by the
  * global FontMenu (new-block default) and BlockContextMenu.
  */

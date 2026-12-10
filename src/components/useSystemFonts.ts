@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 
 /**
- * @generated — One entry per installed cut, not per family: the API reports
+ *  — One entry per installed cut, not per family: the API reports
  * "Helvetica Regular", "Helvetica Bold", … as separate records.
  */
 interface LocalFontData {
@@ -33,7 +33,7 @@ export type SystemFontsStatus =
 let cachedFamilies: string[] | null = null;
 
 /**
- * @generated — The machine's installed font families, for the font pickers.
+ *  — The machine's installed font families, for the font pickers.
  * Reading the environment is not reducer work — the precedent is useViewScale.
  *
  * `load` must be called from a click handler: the API requires user

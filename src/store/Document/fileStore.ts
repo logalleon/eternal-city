@@ -3,7 +3,7 @@ import { saveBrowserDocument } from "./browserStore";
 import { parse, serializeDocument } from "./documentStorage";
 
 /**
- * @generated — The persistence seam between the app and wherever documents
+ *  — The persistence seam between the app and wherever documents
  * actually live. Under the Electron shell that is real files via the preload
  * bridge; in a plain browser tab it degrades to a file input (Open), a
  * download (Save As), and IndexedDB via browserStore.ts (Save). Nothing else

@@ -1,5 +1,5 @@
 /**
- * @generated
+ *
  * A grid of plain-text cells. Rows and columns are not stored — they are the
  * shape of `cells`, which validation guarantees is rectangular and at least
  * 1×1. Every other field is optional and absent means the default below, so
@@ -10,7 +10,7 @@
 export type TableCells = string[][];
 
 /**
- * @generated
+ *
  * One share of the table's width per column, summing to 1. Shares rather than
  * a length because a table is flow-only and always fills its text column, so
  * its absolute width changes with the page size and column count while the
@@ -62,7 +62,7 @@ export const isTableCells = (value: unknown): value is TableCells =>
   );
 
 /**
- * @generated — Usable means one finite share per column, each at least the
+ *  — Usable means one finite share per column, each at least the
  * minimum. Anything else is dropped to equal columns rather than repaired.
  * Rescaled to sum to 1 so a hand-edited save can't over- or underfill.
  */

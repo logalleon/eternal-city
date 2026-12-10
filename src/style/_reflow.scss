@@ -1,4 +1,4 @@
-// @generated — The reflow measurer's hidden page (see ReflowMeasurer). Off
+//  — The reflow measurer's hidden page (see ReflowMeasurer). Off
 // screen rather than display:none for the print-root reason: it must be laid
 // out to be measured. visibility keeps it out of the accessibility tree and
 // stops any stray paint.
@@ -10,7 +10,7 @@
   pointer-events: none;
 }
 
-// @generated — "Content ran past the last page" + the add-a-sheet offer,
+//  — "Content ran past the last page" + the add-a-sheet offer,
 // under the document. Chrome, not art: editor colors, and it lives outside
 // .document-canvas so it never scales or prints.
 .reflow-notice {

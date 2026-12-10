@@ -1,7 +1,7 @@
 import { BlockColor } from "../../../types";
 import type { DocumentState } from "./types";
 
-/** @generated — Undefined clears back to white. */
+/**  — Undefined clears back to white. */
 export const setPagePaper = (
   state: DocumentState,
   { pageId, paper }: { pageId: string; paper: BlockColor | undefined }

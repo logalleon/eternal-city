@@ -9,7 +9,7 @@ import {
 } from "../../types";
 
 /**
- * @generated — Small validators and repairs used by documentStorage's parse.
+ *  — Small validators and repairs used by documentStorage's parse.
  * Each judges one value; the document-level decisions stay in parse.
  */
 
@@ -21,7 +21,7 @@ export const validPosition = (value: unknown): boolean =>
   Number.isFinite(value.x as number) &&
   Number.isFinite(value.y as number);
 
-// @generated — Any family string is a legal favorite, for the same reason any
+//  — Any family string is a legal favorite, for the same reason any
 // string is a legal newBlockFont: system faces are an open set.
 export const validFavoriteFonts = (value: unknown): value is BlockFont[] =>
   Array.isArray(value) && value.every((font) => typeof font === "string");
@@ -36,7 +36,7 @@ export const clampedPx = (
 
 
 /**
- * @generated — Styles are repaired entry by entry, like normalize() repairs a
+ *  — Styles are repaired entry by entry, like normalize() repairs a
  * block, rather than rejecting the document: a style with a bad color loses
  * the color, a style with no usable id or name is dropped. Only a `styles`
  * that isn't a record at all is corrupt.
@@ -73,23 +73,23 @@ export const repairStyles = (
 };
 
 /**
- * @generated — Repairs one field of a loaded object: returns the value to
+ *  — Repairs one field of a loaded object: returns the value to
  * keep, or undefined to drop it. Never rejects — rejecting one block rejects
  * the whole document.
  */
 export type Repair<C> = (value: unknown, context: C) => unknown;
 
-/** @generated — Every field name declared by any member of a union. */
+/**  — Every field name declared by any member of a union. */
 export type KeysOfUnion<T> = T extends unknown ? keyof T : never;
 
 /**
- * @generated — A repair per field, keyed by the type's own field names, so a
+ *  — A repair per field, keyed by the type's own field names, so a
  * misspelled or renamed field is a compile error rather than a silent no-op.
  */
 export type Repairs<T, C> = Partial<Record<KeysOfUnion<T>, Repair<C>>>;
 
 /**
- * @generated — Runs each repair on the fields `target` actually has. Absent
+ *  — Runs each repair on the fields `target` actually has. Absent
  * fields stay absent, so a repair never adds a key the save didn't carry.
  */
 export const applyRepairs = <T extends object, C>(
@@ -107,13 +107,13 @@ export const applyRepairs = <T extends object, C>(
   return repaired as T;
 };
 
-/** @generated — Keep the value if it passes `guard`, else drop it. */
+/**  — Keep the value if it passes `guard`, else drop it. */
 export const keepIf =
   (guard: (value: unknown) => boolean): Repair<unknown> =>
   (value) =>
     guard(value) ? value : undefined;
 
-/** @generated — Clamp a usable number; drop anything else. */
+/**  — Clamp a usable number; drop anything else. */
 export const clampOrDrop =
   (clamp: (n: number) => number): Repair<unknown> =>
   (value) =>

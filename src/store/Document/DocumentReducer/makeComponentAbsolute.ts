@@ -1,6 +1,6 @@
 import { DocumentActionTypes, DocumentState, PayloadOf } from "./types";
 
-// @generated — One-way: an absolute object can only be moved (via
+//  — One-way: an absolute object can only be moved (via
 // UPDATE_COMPONENT on `position`) or deleted (REMOVE_COMPONENT).
 export const makeComponentAbsolute = (
   state: DocumentState,
@@ -25,7 +25,7 @@ export const makeComponentAbsolute = (
       ),
     };
   }
-  // @generated — Reflow displayed the block forward of its owner, so
+  //  — Reflow displayed the block forward of its owner, so
   // pinning it in place means moving it to the page it is shown on:
   // absolute positions are inches from that page's trim corner. Appended,
   // which is also where REORDER_ABSOLUTE_COMPONENTS keeps the top layer.

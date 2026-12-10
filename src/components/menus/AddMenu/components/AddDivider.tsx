@@ -8,7 +8,7 @@ import {
 } from "../../../../store/Document";
 
 /**
- * @generated — Inserted with every field absent, so it renders at the
+ *  — Inserted with every field absent, so it renders at the
  * defaults until the author reaches for the context menu. Not `editing`:
  * there is no text to open a field on.
  */

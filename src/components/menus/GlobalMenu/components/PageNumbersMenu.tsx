@@ -15,7 +15,7 @@ import {
 import { CountInput } from "../../CountInput";
 
 /**
- * @generated — Printed folios and where they start. A popover rather than a
+ *  — Printed folios and where they start. A popover rather than a
  * toggle because it holds two settings. The start number also renumbers the
  * on-screen labels, so it stays enabled while folios are hidden.
  */

@@ -50,7 +50,7 @@ const validComponent = (value: unknown): value is PageComponent => {
   if (typeof id !== "string") return false;
   if (position !== undefined && !validPosition(position)) return false;
 
-  // @generated — A styleId of the wrong type is corrupt; one that names no
+  //  — A styleId of the wrong type is corrupt; one that names no
   // surviving style is merely stale, and normalize() strips it.
   const validStyleId =
     value.styleId === undefined || typeof value.styleId === "string";
@@ -79,11 +79,11 @@ const validComponent = (value: unknown): value is PageComponent => {
         Number.isFinite(value.natural.h as number) &&
         (value.scale === undefined || Number.isFinite(value.scale as number))
       );
-    // @generated — Every field is optional and normalize() repairs each one,
+    //  — Every field is optional and normalize() repairs each one,
     // so the discriminant alone is the whole shape.
     case ComponentType.Divider:
       return true;
-    // @generated — Rectangular non-empty cells are the whole shape; every
+    //  — Rectangular non-empty cells are the whole shape; every
     // other field is optional and repaired by normalize().
     case ComponentType.Table:
       return isTableCells(value.cells);
@@ -157,7 +157,7 @@ export const parse = (raw: string): DocumentState | null => {
   ) {
     return null;
   }
-  // @generated — Same shape of check as newBlockFont: absent is fine (every
+  //  — Same shape of check as newBlockFont: absent is fine (every
   // pre-size save), anything but a finite number is corrupt.
   if (
     document.newBlockFontSize !== undefined &&
@@ -166,18 +166,18 @@ export const parse = (raw: string): DocumentState | null => {
   ) {
     return null;
   }
-  // @generated — Absent on every pre-favorites save; a non-array is corrupt.
+  //  — Absent on every pre-favorites save; a non-array is corrupt.
   if (
     document.favoriteFonts !== undefined &&
     !validFavoriteFonts(document.favoriteFonts)
   ) {
     return null;
   }
-  // @generated — Absent on every pre-styles save; a non-record is corrupt.
+  //  — Absent on every pre-styles save; a non-record is corrupt.
   if (document.styles !== undefined && !isRecord(document.styles)) {
     return null;
   }
-  // @generated — The three below were added after version 2 shipped, so
+  //  — The three below were added after version 2 shipped, so
   // absent is every older save; a present value of the wrong type is corrupt.
   if (document.columns !== undefined && !isColumns(document.columns)) {
     return null;
@@ -207,14 +207,14 @@ export const parse = (raw: string): DocumentState | null => {
       document.newBlockFontSize === undefined
         ? undefined
         : clampFontSize(document.newBlockFontSize),
-    // @generated — Deduped rather than rejected: a hand-edited save listing a
+    //  — Deduped rather than rejected: a hand-edited save listing a
     // face twice shouldn't lose the document over it.
     favoriteFonts:
       document.favoriteFonts === undefined
         ? undefined
         : Array.from(new Set(document.favoriteFonts)),
     styles,
-    // @generated — Two was the UI default before columns moved here.
+    //  — Two was the UI default before columns moved here.
     columns: (document.columns as Columns | undefined) ?? Columns.Two,
     showPageNumbers: (document.showPageNumbers as boolean | undefined) ?? false,
     firstPageNumber:

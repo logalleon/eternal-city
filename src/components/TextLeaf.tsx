@@ -7,7 +7,7 @@ import { Body } from "./Body";
 import { ByLine } from "./ByLine";
 
 /**
- * @generated
+ *
  * The text leaves, with the block's typography resolved through its linked
  * style. A component rather than a branch of renderLeaf because resolving
  * needs the styles map from context, and renderLeaf is a plain function. The

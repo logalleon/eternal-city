@@ -1,5 +1,5 @@
 /**
- * @generated
+ *
  * Per-block text alignment. Absent = left, which is what every document
  * written before this field had, so no save needs migrating.
  */

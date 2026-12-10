@@ -1,5 +1,5 @@
 /**
- * @generated
+ *
  * Per-block ink and highlighter.
  *
  * Stored as a `#rrggbb` string rather than an enum, because the swatches below
@@ -47,7 +47,7 @@ export const SWATCHES: Swatch[] = [
   { label: "Purple", value: "#765ba7" },
 ];
 
-/** @generated — The picker's name for a color: the swatch's, or the hex. */
+/**  — The picker's name for a color: the swatch's, or the hex. */
 export const colorLabel = (color: BlockColor): string =>
   SWATCHES.find((swatch) => swatch.value.toLowerCase() === color.toLowerCase())
     ?.label ?? color.toUpperCase();

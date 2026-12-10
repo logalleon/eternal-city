@@ -47,7 +47,7 @@ import {
 export type MenuPosition = { top: number; left: number };
 
 /**
- * @generated — The per-block tools, opened by right-click at the pointer.
+ *  — The per-block tools, opened by right-click at the pointer.
  * Replaces the hover toolbar: a one-line block was too small to hover
  * reliably, and the pointer could not leave it to reach the buttons.
  *

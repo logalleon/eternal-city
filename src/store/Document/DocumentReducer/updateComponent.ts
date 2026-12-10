@@ -9,7 +9,7 @@ export const updateComponent = (
     changes,
   }: PayloadOf<DocumentActionTypes.UPDATE_COMPONENT>
 ): DocumentState => {
-  // @generated — A locked object refuses to be moved or resized, the same
+  //  — A locked object refuses to be moved or resized, the same
   // way it refuses deletion in removeComponent and for the same reason:
   // re-placing art by eye is the slow thing to redo. Narrow on purpose — only
   // placement is frozen, so the object can still be re-inked, re-fonted, and

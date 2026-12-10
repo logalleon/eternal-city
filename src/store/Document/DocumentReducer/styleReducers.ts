@@ -11,13 +11,13 @@ import {
 import type { DocumentState } from "./types";
 
 /**
- * @generated
+ *
  * The style branches of DocumentReducer, split out so the reducer file stays
  * readable. Each is pure and returns the same state when it has nothing to
  * do, which is what keeps a refused action from burning an undo step.
  */
 
-/** @generated — The block's own typography, as a style would store it. */
+/**  — The block's own typography, as a style would store it. */
 const typographyOfBlock = (component: PageComponent): StyleTypography => {
   if (!isTextBlock(component)) return {};
   const { font, fontSize, color, lineHeight, align } = component;
@@ -30,7 +30,7 @@ const typographyOfBlock = (component: PageComponent): StyleTypography => {
   };
 };
 
-/** @generated — Stamp a style's fields onto a block, absent fields included. */
+/**  — Stamp a style's fields onto a block, absent fields included. */
 const stamp = (component: PageComponent, style: TextStyle): PageComponent =>
   ({
     ...component,
@@ -70,7 +70,7 @@ const findComponent = (
     ?.components.find((component) => component.id === componentId);
 
 /**
- * @generated — Capture the block's current typography as a new style and
+ *  — Capture the block's current typography as a new style and
  * link the block to it, in one step so it is exactly one undo.
  */
 export const createStyle = (
@@ -91,7 +91,7 @@ export const createStyle = (
 };
 
 /**
- * @generated — Link the block and stamp the style's values onto it, so the
+ *  — Link the block and stamp the style's values onto it, so the
  * copies it carries while linked are the ones that would resurface on detach.
  */
 export const setComponentStyle = (
@@ -109,7 +109,7 @@ export const setComponentStyle = (
 };
 
 /**
- * @generated — Drop the link. The style's *current* values are stamped first
+ *  — Drop the link. The style's *current* values are stamped first
  * (not the ones captured at link time, which go stale as the style is
  * redefined), so detaching changes nothing on the page.
  */
@@ -130,7 +130,7 @@ export const clearComponentStyle = (
 };
 
 /**
- * @generated — Redefine a style for every block linked to it. Blocks are not
+ *  — Redefine a style for every block linked to it. Blocks are not
  * touched: they resolve the style at render. Size is clamped on the way in
  * like a block's own; an explicit `undefined` clears the field, which reads
  * as the leaf default.

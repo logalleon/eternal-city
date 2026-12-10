@@ -20,7 +20,7 @@ export const Document = () => {
   // element you measure feeds its own width back into the calculation.
   const containerRef = useRef<HTMLDivElement>(null);
   const scale = useViewScale(containerRef, pageSize, pageView, zoom);
-  // @generated — The copier look is a class on the canvas so one rule set
+  //  — The copier look is a class on the canvas so one rule set
   // covers every view; the print twin lives outside it. See _proof.scss.
   const canvasClass = showPhotocopy
     ? "document-canvas document-canvas--photocopy"

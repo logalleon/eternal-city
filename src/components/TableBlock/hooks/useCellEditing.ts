@@ -20,7 +20,7 @@ export type CellEditing = {
 };
 
 /**
- * @generated
+ *
  * Which cell is open, and how its draft gets back into the document. The
  * open cell is local state, never document state — it's the same transient
  * as a text block's `editing`, but there is no reason for it to round-trip

@@ -20,7 +20,7 @@ export const UserInterfaceDispatchContext = createContext<
   Dispatch<UserInterfaceActions>
 >(() => undefined);
 
-// @generated — Lazy, like the document's initializer: the saved chrome colors
+//  — Lazy, like the document's initializer: the saved chrome colors
 // land on the first render instead of flashing the defaults and swapping.
 const initializeUserInterfaceState = (): UserInterfaceState => ({
   ...initialUserInterface,
@@ -41,7 +41,7 @@ export const UserInterfaceProvider: FC<{
     initialState,
     (seed) => seed ?? initializeUserInterfaceState(),
   );
-  // @generated — The one piece of UI state that outlives the session. Writing
+  //  — The one piece of UI state that outlives the session. Writing
   // on every change (rather than from the menu) keeps persistence next to the
   // state it persists. A seeded provider never changes these, so it never writes.
   useEffect(() => {

@@ -3,7 +3,7 @@ import ListItemText from "@mui/material/ListItemText";
 import MenuItem from "@mui/material/MenuItem";
 
 /**
- * @generated — A menu row that holds a control rather than a command: it
+ *  — A menu row that holds a control rather than a command: it
  * must not close the menu, a double-click in the control must not read as
  * "edit this block", and the arrow keys are the control's to step, not
  * MenuList's to move focus.

@@ -7,7 +7,7 @@ import {
 } from "../../../../store/UserInterface";
 
 /**
- * @generated
+ *
  * Three desks, each an ink and a paper together. Named for where they come
  * from rather than for their hues: a riso-yellow comics-shop poster, the
  * bone paper of a small-press catalogue, and the same bone ink on black for

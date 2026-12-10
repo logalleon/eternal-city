@@ -19,7 +19,7 @@ import {
 } from "./components";
 import { Mode, UserInterfaceContext } from "../../../store/UserInterface";
 
-// @generated — Rows are ruled tables of cells (see MenuGroup), so they carry
+//  — Rows are ruled tables of cells (see MenuGroup), so they carry
 // no gap or gutter of their own; the cells rule and pad themselves. Wrapping
 // stays on for narrow windows, where cells fold onto a second line.
 const ROW = { p: 0, gap: 0, alignItems: "stretch", flexWrap: "wrap" } as const;

@@ -14,7 +14,7 @@ import {
 } from "../../../../store/Document";
 
 /**
- * @generated — An empty grid at the default shape, with the font stamped the
+ *  — An empty grid at the default shape, with the font stamped the
  * way AddText does it. Not `editing`: there is no single field to open — the
  * author clicks a cell.
  */

@@ -9,7 +9,7 @@ import { Axis, centeredPosition, objectSizeIn } from "../utils";
 import type { MenuPosition } from "./menus/BlockContextMenu";
 
 /**
- * @generated
+ *
  * The context menu of an absolute object: where it was summoned, and the
  * commands that need the measured element — centering reads the rendered
  * size off `blockRef`, so it lives beside the ref's owner rather than in the

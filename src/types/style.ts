@@ -2,11 +2,11 @@ import { TextAlign } from "./align";
 import { BlockColor } from "./color";
 import { BlockFont } from "./font";
 
-/** @generated — uuid, like a component id. Names are data, not keys. */
+/**  — uuid, like a component id. Names are data, not keys. */
 export type StyleId = string;
 
 /**
- * @generated
+ *
  * A named bundle of typography saved with the project. A block that carries
  * a `styleId` renders with the style's fields at render time — a live link,
  * not a copy — so redefining the style restyles every block that uses it.
@@ -27,7 +27,7 @@ export interface TextStyle {
   align?: TextAlign;
 }
 
-/** @generated — The fields a style carries besides its identity. */
+/**  — The fields a style carries besides its identity. */
 export type StyleTypography = Pick<
   TextStyle,
   "font" | "fontSize" | "color" | "lineHeight" | "align"

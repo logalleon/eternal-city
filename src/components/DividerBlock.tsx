@@ -8,7 +8,7 @@ import {
 import { INK } from "../theme";
 
 /**
- * @generated
+ *
  * The Divider leaf. The padding goes on a wrapper rather than as margin on
  * the rule so the number the author typed is the number on the page — flow
  * margins collapse into their neighbours, padding does not. The band is also

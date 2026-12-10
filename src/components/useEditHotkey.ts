@@ -1,7 +1,7 @@
 import { RefObject, useEffect, useState } from "react";
 
 /**
- * @generated
+ *
  * Press "e" over a flow text block to start editing it. Returns the hover
  * handlers the block's wrapper spreads on itself; the document-level keydown
  * only exists while that wrapper is hovered, so a page of blocks costs one

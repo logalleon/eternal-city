@@ -5,7 +5,7 @@ import { CellAddress } from "../../../utils";
 const stop = (e: SyntheticEvent) => e.stopPropagation();
 
 /**
- * @generated
+ *
  * The editor one cell swaps to while open: a bare textarea over an invisible
  * mirror of the draft, both in the same grid cell, so the mirror sets the
  * height and the cell edits on exactly the lines it prints on — the same

@@ -14,7 +14,7 @@ export const trimPageRule = (pageSize: PageSize): string => {
   return pageRule(width, height);
 };
 
-/** @generated — Two pages side by side on landscape paper: a sheet face. */
+/**  — Two pages side by side on landscape paper: a sheet face. */
 export const sheetPageRule = (pageSize: PageSize): string => {
   const { width, height } = PAGE_SPECS[pageSize];
   return pageRule(sheetWidth(width), height);

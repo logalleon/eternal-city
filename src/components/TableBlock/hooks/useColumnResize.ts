@@ -32,7 +32,7 @@ export type ColumnResize = {
 };
 
 /**
- * @generated
+ *
  * Dragging a column bar. The preview is local state, like AbsoluteBlock's
  * drag: a dispatch per pointermove would re-render the whole zine and burn an
  * undo step per pixel. Pointer-up commits one UPDATE_COMPONENT, and a drag

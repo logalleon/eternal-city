@@ -18,7 +18,7 @@ import {
 } from "./reflow";
 
 /**
- * @generated
+ *
  * How far past the page's content edge a block may measure before it counts
  * as not fitting. Covers sub-pixel rounding at the last column's edge; well
  * under a column gap, so a block genuinely in an overflow column is never
@@ -27,7 +27,7 @@ import {
 const EDGE_TOLERANCE = 2;
 
 /**
- * @generated
+ *
  * How many leading blocks of `box` fit inside its content area. The page is a
  * multicol box with `column-fill: auto`, so the browser has already done the
  * pagination: content past the page bottom lands in overflow columns beyond
@@ -54,7 +54,7 @@ const measureFit = (box: HTMLElement): number => {
 type Pass = { token: object; step: number; cuts: number[] };
 
 /**
- * @generated
+ *
  * The hidden page that paginates the flow. One interior page per step: its
  * candidates render into an off-screen box shaped exactly like a live page —
  * same classes, geometry properties, leaves and fonts — a layout effect reads

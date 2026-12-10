@@ -29,7 +29,7 @@ export const PrintDocument = () => {
     ...ui,
     mode: Mode.ViewingMode,
     showBleed: false,
-    // @generated — Proofing views are for the screen; the output is the zine.
+    //  — Proofing views are for the screen; the output is the zine.
     showPhotocopy: false,
     showThrough: false,
     selectedComponentId: null,

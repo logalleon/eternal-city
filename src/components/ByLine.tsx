@@ -6,15 +6,15 @@ import { Highlight } from "./Highlight";
 
 export const ByLine: FC<{
   font?: BlockFont;
-  /** @generated — px override; absent = the variant's size. */
+  /**  — px override; absent = the variant's size. */
   fontSize?: number;
-  /** @generated — ink override; absent = the page's secondary ink. */
+  /**  — ink override; absent = the page's secondary ink. */
   color?: BlockColor;
-  /** @generated — highlighter behind the words; absent = none. */
+  /**  — highlighter behind the words; absent = none. */
   highlight?: BlockColor;
-  /** @generated — absent = left. */
+  /**  — absent = left. */
   align?: TextAlign;
-  /** @generated — unitless multiple; absent = the variant's leading. */
+  /**  — unitless multiple; absent = the variant's leading. */
   lineHeight?: number;
   children: ReactNode;
 }> = ({ font, fontSize, color, lineHeight, highlight, align, children }) => (

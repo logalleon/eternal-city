@@ -4,7 +4,7 @@ import { DocumentState } from "./types";
 
 // The smallest zine: a single sheet folded once, giving a back cover, a front
 // cover, and two interior pages.
-// @generated — A factory so File › New gets fresh page ids, not the ids of
+//  — A factory so File › New gets fresh page ids, not the ids of
 // the document the app booted with.
 export const createDocumentState = (): DocumentState => ({
   numberOfPages: PAGES_PER_SHEET,

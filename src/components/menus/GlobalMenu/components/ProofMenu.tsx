@@ -8,14 +8,14 @@ import {
   UserInterfaceDispatchContext,
 } from "../../../../store/UserInterface";
 
-/** @generated — The two proofing aids, as the group's values. */
+/**  — The two proofing aids, as the group's values. */
 enum Proof {
   Photocopy = "Photocopy",
   ShowThrough = "ShowThrough",
 }
 
 /**
- * @generated
+ *
  * Proofing aids: the copier look, and the overleaf seen through the paper.
  * Screen-only and independent of each other, so a non-exclusive group. Not
  * gated by mode, like the bleed guides — proofing is what View mode is for.

@@ -7,7 +7,7 @@ const COVER_SLOTS = 2;
 export type StreamEntry = { ownerPageId: string; component: FlowComponent };
 
 /**
- * @generated
+ *
  * The interior pages' flow blocks laid end to end in slot order. `ownStart`
  * marks where each page's own blocks begin, which is the reflow invariant:
  * a block may be pushed *forward* past its owner by earlier overflow, but is
@@ -42,7 +42,7 @@ export const buildStream = (pages: Page[]): FlowStream => {
 };
 
 /**
- * @generated
+ *
  * What interior page `i` may display: carry-in from earlier pages plus its own
  * blocks — never a later page's, which is the no-pull-forward clamp. `cuts[i]`
  * is where page i's display begins in the stream.
@@ -60,7 +60,7 @@ export const candidatesFor = (
 };
 
 /**
- * @generated
+ *
  * The measured pagination. `pages` maps every interior page id to the block
  * ids it displays, in order; `placed` is the union, so a page can spot a
  * block the layout hasn't met yet (just inserted) and show it in place until
@@ -97,7 +97,7 @@ export const layoutFromCuts = (
 };
 
 /**
- * @generated
+ *
  * Where an insert must land to appear immediately before `componentId` in the
  * reading flow — its owner page, after its predecessor in that page's array.
  * The top insert zone of a page that opens with carried-in blocks needs this:

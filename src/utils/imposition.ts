@@ -1,14 +1,14 @@
 import { PAGES_PER_SHEET, Page } from "../types";
 
 /**
- * @generated
+ *
  * One side of one printed sheet: two pages butted at the fold, landscape.
  * `left` and `right` are physical positions on the paper, not reading order.
  */
 export type SheetFace = { left: Page; right: Page };
 
 /**
- * @generated
+ *
  * Lay the slots out on sheet faces for a half-fold booklet, outermost sheet
  * first, each sheet's front face followed by its back so the PDF prints
  * double-sided (flip on the short edge) straight through.
@@ -32,7 +32,7 @@ export const impose = (pages: Page[]): SheetFace[] => {
 };
 
 /**
- * @generated
+ *
  * The paper a face prints on is exactly two trims wide, kept as a CSS length
  * because @page cannot read custom properties or calc(). This is 2 × the
  * trim, not the nearest stock size: an A5 booklet is 296mm, not A4's 297mm,
@@ -46,7 +46,7 @@ export const sheetWidth = (pageWidth: string): string => {
 };
 
 /**
- * @generated
+ *
  * The page printed on the other side of this one's leaf — the half-sheet it
  * shares paper with. In reading order a leaf's front is an odd page and its
  * back the even page after it: (1,2) (3,4) … Slot order is reading order

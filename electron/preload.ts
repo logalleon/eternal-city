@@ -2,7 +2,7 @@ import { contextBridge, ipcRenderer } from "electron";
 import type { CandlelightBridge } from "../src/types/electron";
 
 /**
- * @generated — The whole renderer-visible surface of the Electron shell. Typed
+ *  — The whole renderer-visible surface of the Electron shell. Typed
  * against the shared contract in src/types/electron.ts, which is also what
  * declares `window.candlelight` for the rest of the app.
  */

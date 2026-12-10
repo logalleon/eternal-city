@@ -1,7 +1,7 @@
 import { PageComponent } from "../../../types";
 import { DocumentActionTypes, DocumentState, PayloadOf } from "./types";
 
-// @generated — Flow components keep their relative order; the absolute
+//  — Flow components keep their relative order; the absolute
 // ones are re-appended in the given order. The length guard rejects a
 // stale drop so it can't duplicate or drop objects.
 export const reorderAbsoluteComponents = (

@@ -5,7 +5,7 @@ import { DocumentContext } from "../store/Document";
 import { leafSx, leafStyle, typographyOf } from "./blockStyle";
 
 /**
- * @generated
+ *
  * Tab is a character here, not a focus move: the browser default would blur
  * the field, and blur saves and closes the editor. Inserted through the input
  * (execCommand) rather than by writing `value` — that keeps the native undo
@@ -18,7 +18,7 @@ const insertTab = (e: KeyboardEvent<HTMLDivElement>) => {
 };
 
 /**
- * @generated
+ *
  * The inline editor a text block swaps to while `editing`. Shared by Editable
  * (in flow) and AbsoluteBlock (out of flow) so both edit as the leaf prints.
  *

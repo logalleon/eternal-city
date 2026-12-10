@@ -22,10 +22,10 @@ export enum TitleType {
   Subtitle = "Subtitle",
 }
 
-/** Offset in inches from the page's top-left trim corner. @generated */
+/** Offset in inches from the page's top-left trim corner.  */
 export type AbsolutePosition = { x: number; y: number };
 
-/** An image's native size in pixels, probed once at insert. @generated */
+/** An image's native size in pixels, probed once at insert.  */
 export type NaturalSize = { w: number; h: number };
 
 export interface BaseComponent {
@@ -42,7 +42,7 @@ export interface BaseComponent {
    */
   locked?: boolean;
   /**
-   * @generated
+   *
    * Present once the block has been made absolute: it leaves the page flow
    * and is positioned by inches instead. Presence is the discriminator —
    * there is deliberately no separate boolean to keep in sync.
@@ -51,7 +51,7 @@ export interface BaseComponent {
 }
 
 /**
- * @generated
+ *
  * Blocks that render author-typed copy, and so can carry a typeface. Not on
  * BaseComponent, because a font is meaningless on an Image — the same
  * distinction FlowComponent draws below.
@@ -68,33 +68,33 @@ export interface TextComponent extends BaseComponent {
    */
   font?: BlockFont;
   /**
-   * @generated — px override of the leaf variant's size, stamped from
+   *  — px override of the leaf variant's size, stamped from
    * `newBlockFontSize` at insert. Absent = the variant's size. Always clamped
    * to [MIN_FONT_SIZE, MAX_FONT_SIZE] on its way in.
    */
   fontSize?: number;
   /**
-   * @generated — Ink override, `#rrggbb`. Absent = the leaf's own color, so a
+   *  — Ink override, `#rrggbb`. Absent = the leaf's own color, so a
    * zine title stays oxblood and a byline stays secondary until the author
    * says otherwise. Sits beside `font` rather than on BaseComponent for the
    * same reason: an Image has no text to ink.
    */
   color?: BlockColor;
   /**
-   * @generated — Highlighter behind the text, `#rrggbb`. Absent = none, which
+   *  — Highlighter behind the text, `#rrggbb`. Absent = none, which
    * is not the same as white: white is an opaque marker the author chose, and
    * it covers whatever it sits on.
    */
   highlight?: BlockColor;
-  /** @generated — Absent = left. Meaningless on an Image, like `font`. */
+  /**  — Absent = left. Meaningless on an Image, like `font`. */
   align?: TextAlign;
   /**
-   * @generated — Unitless multiple of the font size. Absent = the leaf
+   *  — Unitless multiple of the font size. Absent = the leaf
    * variant's leading. Clamped to [MIN_LINE_HEIGHT, MAX_LINE_HEIGHT].
    */
   lineHeight?: number;
   /**
-   * @generated — Present = linked to a project style: the style's `font`,
+   *  — Present = linked to a project style: the style's `font`,
    * `fontSize`, `color` and `lineHeight` win at render and the block's own copies above are
    * inert. They are re-stamped from the style on detach, so unlinking never
    * changes what prints. Not applicable to Table or Divider.
@@ -116,7 +116,7 @@ export interface Byline extends TextComponent {
 }
 
 /**
- * @generated
+ *
  * Images are absolute by construction — page size varies and an image's
  * natural size is unknown before insert, so there is no meaningful flow slot.
  * `position` therefore narrows BaseComponent's optional field to required.
@@ -139,16 +139,16 @@ export interface Image extends BaseComponent {
   natural: NaturalSize;
   /** 1 = native resolution (px → in at 96dpi). Scalar, so ratio can't drift. */
   scale?: number;
-  /** @generated — Preset CSS filter on the pixels. Absent = none. */
+  /**  — Preset CSS filter on the pixels. Absent = none. */
   filter?: ImageFilter;
   /**
-   * @generated — How the image combines with the absolute objects beneath it
+   *  — How the image combines with the absolute objects beneath it
    * on its page. Absent = normal. Only objects in the same layer blend: the
    * paper fill and flow text sit below `.page-absolute`'s stacking context.
    */
   blend?: BlendMode;
   /**
-   * @generated — Scale with hard pixel edges (`image-rendering: pixelated`)
+   *  — Scale with hard pixel edges (`image-rendering: pixelated`)
    * instead of smoothing, for low-res dithers and pixel art. `true` or
    * absent, like `locked`.
    */
@@ -156,7 +156,7 @@ export interface Image extends BaseComponent {
 }
 
 /**
- * @generated
+ *
  * A horizontal rule. Flow-only in practice: it has no intrinsic width, so out
  * of the flow it would collapse to nothing — the context menu never offers to
  * make one absolute. Not a TextComponent: nothing to type, font or align.
@@ -174,7 +174,7 @@ export interface Divider extends BaseComponent {
 }
 
 /**
- * @generated
+ *
  * A grid of plain-text cells, edited one cell at a time in place. Flow-only
  * like Divider: the context menu never offers to make one absolute. Not a
  * TextComponent — there is no single `text`, and no highlight or align yet —
@@ -201,13 +201,13 @@ export interface Table extends BaseComponent {
 
 export type PageComponent = Title | Text | Byline | Image | Divider | Table;
 
-/** @generated — Components that can still appear in the page flow. */
+/**  — Components that can still appear in the page flow. */
 export type FlowComponent = Exclude<PageComponent, Image>;
 
-/** @generated — Blocks with author-typed copy: the ones the inline field edits. */
+/**  — Blocks with author-typed copy: the ones the inline field edits. */
 export type TextBlock = Title | Text | Byline;
 
-// @generated — A table rather than an exclusion list, so adding a block type
+//  — A table rather than an exclusion list, so adding a block type
 // is a compile error here instead of a silent "yes, treat it as text".
 const TEXT_BLOCK: Record<ComponentType, boolean> = {
   [ComponentType.Title]: true,
@@ -221,7 +221,7 @@ const TEXT_BLOCK: Record<ComponentType, boolean> = {
 export const isTextBlock = (component: PageComponent): component is TextBlock =>
   TEXT_BLOCK[component.componentType];
 
-/** @generated — Out of the page flow, positioned by `position` instead. */
+/**  — Out of the page flow, positioned by `position` instead. */
 export const isAbsolute = (component: PageComponent): boolean =>
   component.position !== undefined;
 
@@ -237,7 +237,7 @@ const TYPE_LABEL: Record<ComponentType, string> = {
 const snippet = (text: string): string =>
   text.length <= 16 ? text : `${text.slice(0, 16).trimEnd()}…`;
 
-/** @generated — Object-viewer label: type plus a snippet to tell objects apart. */
+/**  — Object-viewer label: type plus a snippet to tell objects apart. */
 export const componentLabel = (component: PageComponent): string => {
   if (component.componentType === ComponentType.Image) {
     return `Image · ${snippet(component.alt)}`;
@@ -257,7 +257,7 @@ export type Page = {
   number: number;
   components: PageComponent[];
   /**
-   * @generated — Paper fill, `#rrggbb`. Absent = white. Fills the trim box;
+   *  — Paper fill, `#rrggbb`. Absent = white. Fills the trim box;
    * a home printer's unprintable margin still shows as white edges.
    */
   paper?: BlockColor;

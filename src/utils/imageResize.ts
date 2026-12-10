@@ -1,11 +1,11 @@
 import { NaturalSize, PAGE_SPECS, PageSize } from "../types";
 import { cssLengthToIn } from "./units";
 
-/** @generated — What a print shop asks for; more pixels than this are waste. */
+/**  — What a print shop asks for; more pixels than this are waste. */
 export const TARGET_PPI = 300;
 
 /**
- * @generated — Photo formats only, re-encoded in kind. PNG and GIF are left
+ *  — Photo formats only, re-encoded in kind. PNG and GIF are left
  * byte-for-byte: they carry line art, scans and dithers, and resampling
  * smears a dither into flat gray.
  */
@@ -14,7 +14,7 @@ const RESAMPLED_TYPES = new Set(["image/jpeg", "image/webp"]);
 const JPEG_QUALITY = 0.92;
 
 /**
- * @generated
+ *
  * The most pixels an image can use: enough to *cover* a full spread plus
  * bleed at TARGET_PPI, which is the largest a cross-fold object ever prints.
  * Cover, not contain — full-bleed art overspills the short side and the crop
@@ -40,7 +40,7 @@ const readDataUrl = (blob: Blob): Promise<string> =>
     reader.readAsDataURL(blob);
   });
 
-/** @generated — Natural size the way the old insert probe read it: an img. */
+/**  — Natural size the way the old insert probe read it: an img. */
 const probeSize = (src: string): Promise<NaturalSize> =>
   new Promise((resolve, reject) => {
     const probe = document.createElement("img");
@@ -51,7 +51,7 @@ const probeSize = (src: string): Promise<NaturalSize> =>
   });
 
 /**
- * @generated
+ *
  * The image an insert should store: a data URL and its natural size. A photo
  * with more pixels than `maxUsefulSize` is resampled down to it; anything
  * else — or a resample that came out no smaller — keeps the original bytes.

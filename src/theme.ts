@@ -16,9 +16,9 @@ import type { EditorColors } from "./store/UserInterface/UserInterfaceReducer";
  * style/index.scss — keep them in sync, like the color tokens.
  */
 export const APP_FONT = fontStack(Font.SpecialElite);
-/** @generated — Tracked caps for group labels and page captions (_chrome.scss). */
+/**  — Tracked caps for group labels and page captions (_chrome.scss). */
 export const LABEL_FONT = fontStack(Font.Oswald);
-/** @generated — The wordmark only. A marker, because the app is hand-made. */
+/**  — The wordmark only. A marker, because the app is hand-made. */
 export const DISPLAY_FONT = fontStack(Font.PermanentMarker);
 
 export const INK = "#000";
@@ -26,7 +26,7 @@ export const INK_SECONDARY = "rgba(0, 0, 0, 0.6)";
 export const PAPER = "#ffffff";
 export const ACCENT = "#8c2f2f"; // oxblood — the artifact's accent, never chrome
 
-/** @generated — Every control label: typewriter caps, tracked like a nav bar. */
+/**  — Every control label: typewriter caps, tracked like a nav bar. */
 const LABEL = {
   fontFamily: APP_FONT,
   fontSize: 12,
@@ -35,7 +35,7 @@ const LABEL = {
 };
 
 /**
- * @generated
+ *
  * The chrome theme for a given ink and paper. INK and PAPER above stay the
  * defaults for blocks (see blockStyle) — this only recolors the app itself.
  * Primary follows the ink too, so anything MUI paints primary — selected
@@ -61,7 +61,7 @@ export const createChromeTheme = ({ ink = INK, paper = PAPER }: EditorColors) =>
   return createTheme({
     palette: {
       mode: "light",
-      // @generated — follows the editor's ink; see the comment above.
+      //  — follows the editor's ink; see the comment above.
       primary: { main: ink },
       background: { default: paper, paper },
       text: { primary: ink },

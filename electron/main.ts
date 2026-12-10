@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { app, BrowserWindow, dialog, ipcMain, Menu } from "electron";
 
 /**
- * @generated — Electron main process. Owns the window, the native menu, and
+ *  — Electron main process. Owns the window, the native menu, and
  * every filesystem touch; the renderer only ever sees the typed bridge from
  * preload.ts. Security posture: contextIsolation on, nodeIntegration off,
  * sandbox on — a compromised renderer reaches nothing but the channels here,

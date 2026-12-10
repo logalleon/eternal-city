@@ -2,7 +2,7 @@ import { FC, useEffect, useState } from "react";
 import TextField from "@mui/material/TextField";
 
 /**
- * @generated — A required whole number, clamped to [min, max]. The sibling of
+ *  — A required whole number, clamped to [min, max]. The sibling of
  * PxInput for a count rather than a size, and different on purpose: PxInput
  * commits an in-range value as it's typed, which is right for a font size
  * and wrong for a row count — "1" on the way to "12" would truncate a table

@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { Image, NaturalSize } from "../types";
 import { TARGET_PPI, imagePpi } from "../utils";
 
-/** @generated — Keeps an upscale of a big, stretched image from ballooning. */
+/**  — Keeps an upscale of a big, stretched image from ballooning. */
 const MAX_CRISP_EDGE = 6000;
 
 /**
- * @generated — Whole-number factor that lifts the image to TARGET_PPI.
+ *  — Whole-number factor that lifts the image to TARGET_PPI.
  * Whole numbers so every source pixel becomes an identical square block.
  */
 const crispFactor = (natural: NaturalSize, scale?: number): number => {
@@ -43,7 +43,7 @@ const upscale = (src: string, factor: number): Promise<string> => {
 };
 
 /**
- * @generated
+ *
  * The src a pixel-crisp image should draw with. CSS `image-rendering:
  * pixelated` holds on screen, but a PDF carries only the bitmap, and a print
  * shop's RIP may smooth a 32px dither into gray. So a crisp image below

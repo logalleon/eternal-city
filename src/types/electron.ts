@@ -1,5 +1,5 @@
 /**
- * @generated — The renderer's contract with the Electron shell, declared by
+ *  — The renderer's contract with the Electron shell, declared by
  * preload.ts and consumed through `window.candlelight`. Nothing here imports
  * Electron, so the whole app typechecks without the Electron types.
  *

@@ -12,7 +12,7 @@ import {
 } from "../../../../store/UserInterface";
 
 /**
- * @generated
+ *
  * The editor's own ink and paper — the app bar, the buttons, and the desk the
  * pages sit on. Nothing here touches the zine: the pages stay ink-on-paper and
  * print exactly as before. Persisted per machine (see editorStorage), so the

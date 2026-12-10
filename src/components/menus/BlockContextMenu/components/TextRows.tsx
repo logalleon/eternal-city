@@ -18,7 +18,7 @@ import { ColorChip } from "./ColorChip";
 import { ControlRow } from "./ControlRow";
 
 /**
- * @generated — The rows a text block gets: edit, style, typography, color,
+ *  — The rows a text block gets: edit, style, typography, color,
  * align. Submenus are anchored by the caller, which owns the anchor state.
  *
  * `typography` is the block's resolved face/size/ink — its style's when it

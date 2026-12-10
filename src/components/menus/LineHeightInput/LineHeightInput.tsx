@@ -7,7 +7,7 @@ import {
 import { PxInput } from "../PxInput";
 
 /**
- * @generated — Line height as a unitless multiple of the font size, clamped
+ *  — Line height as a unitless multiple of the font size, clamped
  * to [MIN_LINE_HEIGHT, MAX_LINE_HEIGHT]. Empty = no override, so the leaf
  * variant's leading applies. The sibling of FontSizeInput.
  */

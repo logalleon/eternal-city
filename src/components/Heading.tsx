@@ -12,15 +12,15 @@ import { Highlight } from "./Highlight";
 export const Heading: FC<{
   titleType: TitleType;
   font?: BlockFont;
-  /** @generated — px override; absent = the variant's size. */
+  /**  — px override; absent = the variant's size. */
   fontSize?: number;
-  /** @generated — ink override; absent = this title type's own color. */
+  /**  — ink override; absent = this title type's own color. */
   color?: BlockColor;
-  /** @generated — highlighter behind the words; absent = none. */
+  /**  — highlighter behind the words; absent = none. */
   highlight?: BlockColor;
-  /** @generated — absent = left. */
+  /**  — absent = left. */
   align?: TextAlign;
-  /** @generated — unitless multiple; absent = the variant's leading. */
+  /**  — unitless multiple; absent = the variant's leading. */
   lineHeight?: number;
   children: ReactNode;
 }> = ({
