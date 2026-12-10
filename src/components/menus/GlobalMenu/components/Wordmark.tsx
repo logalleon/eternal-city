@@ -7,6 +7,6 @@
  */
 export const Wordmark = () => (
   <div className="wordmark" aria-label="Eternal City Zine Editor">
-    ECZEditor
+    Eternal City
   </div>
 );
