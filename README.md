@@ -19,6 +19,18 @@ instead of a document on disk.
 
 Saves are a single JSON file (`.eternal.json`).
 
+## Instructions for use
+
+Most of the context of the app happens blocks. To create a block, hover over a portion of the page and click the "+" menu. This allows you to add text blocks, image blocks, dividers, etc.
+
+To quickly edit a text block, hover over it and press "e". You can also edit through the context menu (right-click).
+
+Blocks all have context menus. Right-click on the block in question to highlight it and show its context menu.
+
+You can also absolutely position blocks. When this happens, you'll see the block appear as an object in a list below the page that it's on. You can drag it around and have it span the page.
+
+I'll probably do a short video on the editor at some point, too.
+
 ## Building a local app
 
 ```sh
